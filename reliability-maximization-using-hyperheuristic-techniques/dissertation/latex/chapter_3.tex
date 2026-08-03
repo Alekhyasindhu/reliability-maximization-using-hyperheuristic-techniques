@@ -1,0 +1,689 @@
+\chapter{Methodology}
+
+\section{Introduction}
+
+This chapter sets out the approach used to search for component arrangements that push the reliability of consecutive-$k$-out-of-$n$:F systems as high as possible. Two ingredients are combined into a single framework: an exact reliability evaluator, built from recursive formulations already established in the reliability literature, and a heuristic/hyper-heuristic search procedure that was designed as part of this work to explore the space of possible arrangements.
+
+The remainder of the chapter is organised as follows. Section~3.2 states the optimisation problem precisely and lists the assumptions and notation used from that point onward. Section~3.3 walks through the exact evaluation procedures for the four system variants considered — linear, circular, weighted linear, and weighted circular — each one taken from prior work~\cite{hwang1982,antonopoulou1987,wu1994} and used here purely as the scoring mechanism that the search relies on. Section~3.4 then describes the optimisation machinery itself: how a candidate arrangement is represented, how the search is seeded, what operators are available to generate new candidates, how one operator is chosen over another at each step, and under what conditions a candidate is accepted or the search is stopped. The chapter closes with an analysis of how the running time of the whole procedure scales.
+
+\section{Problem Formulation}
+
+The task tackled in this dissertation is straightforward to state: given a fixed set of components, each with its own known reliability, find the ordering of those components that yields the highest possible system reliability under the consecutive-$k$-out-of-$n$:F failure rule. Components are treated as heterogeneous throughout — no two need share a reliability value — and in the weighted variants a fixed weight is also attached to each component to capture its relative importance to the system. Reordering the components changes where runs of failures can occur, and since system failure is defined in terms of such runs, two arrangements of the exact same multiset of components can have markedly different reliabilities.
+
+This is what makes arrangement a meaningful design variable: the goal is not to choose which components to use, but how to place them. Every candidate arrangement is scored using the appropriate exact recursive formula for the system type at hand — Hwang's recursion for linear systems, the circular extension for circular systems, and the Wu–Chen recursions for the two weighted cases~\cite{hwang1982,antonopoulou1987,wu1994}.
+
+A brute-force search over all $n!$ orderings is out of the question once $n$ grows past a handful of components, so this dissertation turns to heuristic and hyper-heuristic search instead. These methods do not guarantee the global optimum, but they can explore a very large solution space in reasonable time, provided each candidate they generate can be scored quickly and exactly — which is exactly what the recursive formulations in Section~3.3 provide.
+
+\subsection{Assumptions}
+
+The following assumptions hold throughout this dissertation:
+
+\begin{enumerate}
+    \item There are $n$ components, arranged either along a line or around a circle.
+    \item A component is always in exactly one of two states — working or failed — with no intermediate states.
+    \item Components fail independently of one another.
+    \item Each component's reliability is fixed and known in advance; it does not change while the search is running.
+    \item Where weights are used, each component's weight is likewise fixed and known before the search begins.
+    \item The threshold $k$ is set once per problem instance and does not vary during optimisation.
+    \item Every candidate arrangement is scored using the exact recursive formulae drawn from the literature~\cite{hwang1982,antonopoulou1987,wu1994}, never an approximation.
+    \item The search only ever permutes component positions; the reliability and weight values attached to individual components are fixed data, not decision variables.
+\end{enumerate}
+
+\subsection{Notation}
+
+\begin{itemize}
+    \item $n$ — number of components in the system.
+    \item $k$ — the number of consecutive failures needed to bring the system down.
+    \item $p_i$ — reliability of component $i$.
+    \item $q_i = 1-p_i$ — probability that component $i$ fails.
+    \item $p(n)=(p_1,p_2,\ldots,p_n)$ — the reliability vector, listing components in the order they currently occupy.
+    \item $\pi$ — a permutation, i.e. one particular arrangement of components.
+    \item $R(\pi)$ — the system reliability that results from arrangement $\pi$.
+    \item $w_i$ — weight of component $i$, used only in the weighted variants.
+\end{itemize}
+
+\[
+p(n)=(p_1,p_2,\ldots,p_n)
+\]
+is the reliability vector for a linear system, and
+\[
+q_i = 1-p_i,\qquad i=1,2,\ldots,n,
+\]
+gives the corresponding failure probabilities.
+
+Write $h(p(n),k)$ for system reliability and
+\[
+f(p(n),k)=1-h(p(n),k)
+\]
+for the complementary failure probability.
+
+$F_i$ denotes the event that the earliest run of $k$ consecutive failures in the sequence ends exactly at position $i$.
+
+For the weighted formulation, additionally define:
+\begin{itemize}
+\item $S_i$ — the $i^{th}$ minimum failure event (defined precisely in Section~3.3.3.2).
+\item $m$ — how many minimum failure events the system has in total.
+\item $Beg(i)$, $End(i)$ — the first and last component indices belonging to $S_i$.
+\item $W_i$ — the weight of component $i$.
+\item $Wet(i)$ — the total weight accumulated across event $S_i$.
+\item $Q(i)$ — the probability that every component inside $S_i$ fails at once, i.e. the product of the relevant $q$ values.
+\end{itemize}
+
+\section{Exact Reliability Evaluation}
+
+Because the search compares candidate arrangements purely on the basis of their reliability, that reliability has to be computed exactly and cheaply for every candidate the search visits — an approximate or slow evaluator would either mislead the search or make it impractical to run. This section presents four such evaluators, one per system type, all adapted from established recursive results: Hwang's algorithm~\cite{hwang1982} for the linear case, the Antonopoulou–Papastavridis recursion~\cite{antonopoulou1987} for the circular case, and  Wu–Chen formulation~\cite{wu1994} for both weighted cases. Each is presented below together with its running-time behaviour, since together they form the evaluation engine that Section~3.4's search calls at every iteration.
+
+\subsection{Linear Consecutive-$k$-out-of-$n$:F System}
+
+Here the $n$ components sit in a fixed sequence, each failing independently with probability $q_i = 1-p_i$. The system as a whole fails the moment $k$ or more of them fail in a row; short of that, it keeps running.
+
+Hwang's recursion~\cite{hwang1982} is used to score linear arrangements because it computes the exact reliability in far less time than a naive enumeration of failure patterns would require, and it makes no assumption that components share a common reliability value — a property essential here, since arrangements deliberately mix components of different reliabilities.
+
+\subsubsection{Recursive Reliability Formulation}
+
+With $p(n)=(p_1,\ldots,p_n)$ as before, Hwang's method computes the failure probability $f(p(n),k)$ first and obtains the reliability $h(p(n),k)$ as its complement.
+
+Consider the event $F_i$: the first block of $k$ consecutive failures ends precisely at position $i$. For this to happen, three things must hold simultaneously — component $i-k$ must still be working, components $i-k+1$ through $i$ must all have failed, and no earlier block of $k$ failures can have already occurred further back in the sequence. Since the events $F_i$ for different $i$ cannot overlap, summing their probabilities gives the total failure probability exactly:
+
+\begin{equation}
+f(p(n),k)=
+\sum_{i=k}^{n}
+\left[
+1-f(p(i-k-1),k)
+\right]
+p_{i-k}
+\prod_{j=i-k+1}^{i}q_j ,
+\label{eq:hwang_failure}
+\end{equation}
+
+\begin{equation}
+f(p(u),k)=0,
+\qquad
+u<k,
+\qquad
+p_0=1,
+\label{eq:hwang_boundary}
+\end{equation}
+
+\begin{equation}
+h(p(n),k)=1-f(p(n),k).
+\label{eq:hwang_reliability}
+\end{equation}
+
+Reading Equation~(\ref{eq:hwang_failure}) term by term: $\prod_{j=i-k+1}^{i} q_j$ captures the chance that all $k$ candidate positions fail together; $p_{i-k}$ requires the component just before that block to survive; and the factor $1-f(p(i-k-1),k)$ excludes cases where a failure run of length $k$ already happened earlier. Because every possible "first" failure-run position is counted once and only once, no case is double-counted or missed, so the recursion is exact. Reliability then follows immediately via Equation~(\ref{eq:hwang_reliability})~\cite{hwang1982}.
+
+\subsubsection{Computational Complexity}
+
+By caching intermediate $f$-values and updating the sliding product of $q_j$'s incrementally rather than recomputing it from scratch at each $i$, the recursion runs in $O(nk)$ time overall~\cite{hwang1982} — cheap enough to call thousands of times during a search run.
+
+\subsection{Circular Consecutive-$k$-out-of-$n$:F System}
+
+Wrapping the same $n$ components into a ring changes things: now the last and first components are neighbours, so a run of failures can straddle that seam. The linear recursion above cannot see this wraparound, so it needs to be extended.
+
+The extension used here~\cite{hwang1982,antonopoulou1987} keeps the evaluation exact while accounting for this cyclic adjacency, and it is what the framework calls whenever it evaluates a circular candidate.
+
+\subsubsection{Recursive Reliability Formulation}
+
+Number the components clockwise as $p(n)$. Because a failure run can now cross the boundary between position $n$ and position $1$, reliability cannot be computed by simply feeding $p(n)$ into the linear formula. Instead, the circular reliability is~\cite{hwang1982}
+
+\begin{equation}
+\begin{aligned}
+h_c(p(n),k)
+&=
+\sum_{s=1}^{n}
+\;
+\sum_{\substack{s-1+n-\ell<k}}
+\left(
+p_s
+\prod_{i=1}^{s-1}q_i
+\right)
+\\
+&\qquad\times
+\left(
+p_\ell
+\prod_{j=\ell+1}^{n}q_j
+\right)
+\;
+h(p_{s+1},\ldots,p_{\ell-1},k).
+\end{aligned}
+\label{eq:circular_recursive}
+\end{equation}
+
+The idea behind Equation~(\ref{eq:circular_recursive}) is to fix two "anchor" components — $s$, the first one (clockwise) that is still working, and $\ell$, the last one before the loop closes back to $s$ — and then treat everything strictly between them as an ordinary linear subsystem:
+
+\begin{itemize}
+\item $h_c(p(n),k)$: reliability of the full circular system.
+\item $p_s\prod_{i=1}^{s-1}q_i$: probability that components $1,\ldots,s-1$ all fail and component $s$ survives.
+\item $p_\ell\prod_{j=\ell+1}^{n}q_j$: probability that components $\ell+1,\ldots,n$ all fail and component $\ell$ survives.
+\item $h(p_{s+1},\ldots,p_{\ell-1},k)$: reliability of the linear stretch strictly between $s$ and $\ell$, using the ordinary linear recursion.
+\item The constraint $s-1+n-\ell<k$ rules out any $(s,\ell)$ pair where the failed region wrapping around the boundary is already long enough on its own to fail the system.
+\end{itemize}
+
+In other words, the circular problem is broken into a family of linear subproblems, one per admissible boundary pair $(s,\ell)$, and the results are summed to recover the exact circular reliability.
+
+\subsubsection{Computational Complexity}
+
+Checking all admissible boundary pairs on top of the underlying linear evaluation pushes the running time to $O(nk^{2})$~\cite{hwang1982}. This is worse than the linear case but nowhere near the cost of enumerating every possible failure configuration directly, so it remains usable inside an iterative search.
+
+\subsection{Weighted Consecutive-$k$-out-of-$n$:F Systems}
+
+Treating every component as equally significant is convenient but often unrealistic. Wu and Chen's weighted model~\cite{wu1994} relaxes this by giving each component a positive integer weight and redefining system failure in terms of accumulated weight rather than a raw failure count: the system goes down once a consecutive run of failed components carries total weight $\geq k$. Setting every weight to $1$ recovers the ordinary unweighted model as a special case, so this formulation is strictly more general.
+
+Both the weighted-linear and weighted-circular reliabilities are computed here using Wu and Chen's recursive formulae~\cite{wu1994}, both of which run in polynomial time and are therefore cheap enough to embed inside the optimisation loop.
+
+\subsubsection{Mathematical Model}
+
+Take $n$ independent components, arranged linearly or circularly, with reliabilities $p_i$ and failure probabilities $q_i=1-p_i$ as before. Each component now also carries a positive integer weight $w_i$. The system fails as soon as some consecutive run of failed components has combined weight $\geq k$. Note again that $w_i \equiv 1$ reduces this exactly to the standard model~\cite{wu1994}.
+
+\subsubsection{Minimum Failure Events}
+
+Wu and Chen's recursion hinges on identifying \emph{minimum failure events} — the shortest possible consecutive runs whose combined weight already reaches $k$. Any actual system failure must contain at least one such event, which is what makes them useful as building blocks for the recursion.
+
+If the system has $m$ such events $S_1,\ldots,S_m$, each $S_i$ is described by:
+\begin{itemize}
+\item $Beg(i)$, $End(i)$ — its first and last component indices.
+\item $Wet(i)$ — the total weight of the components it spans.
+\item $Q(i) = \prod_{j=Beg(i)}^{End(i)}q_j$ — the probability that all of them fail together.
+\end{itemize}
+
+These events are enumerated once, in a preprocessing pass before the recursion runs, and then reused at every step — there is no need to rediscover the same event twice~\cite{wu1994}.
+
+\subsubsection{Recursive Reliability Formulation for the Weighted Linear System}
+
+With the minimum failure events in hand, let $F_L(1,i)$ be the probability that the subsystem made up of components $1$ through $i$ has already failed, and $R_L(1,i)=1-F_L(1,i)$ its reliability. Since no failure is possible before the first minimum failure event has even completed, the recursion starts from~\cite{wu1994}
+
+\begin{equation}
+F_L(1,i)=0,
+\qquad
+i=0,1,\ldots,\mathrm{End}(1)-1.
+\label{eq:wl_init1}
+\end{equation}
+
+\begin{equation}
+F_L(1,i)
+=
+F_L(1,\mathrm{End}(j)),
+\end{equation}
+
+for $i=\mathrm{End}(j), \mathrm{End}(j)+1, \ldots, \mathrm{End}(j+1)-1$, where $j=1,2,\ldots,m-1$.
+
+\begin{equation}
+F_L(1,i)
+=
+F_L(1,\mathrm{End}(m)),
+\end{equation}
+
+for $i=\mathrm{End}(m), \ldots, n$.
+
+\begin{equation}
+\begin{aligned}
+F_L(1,\mathrm{End}(j))
+&=
+F_L(1,\mathrm{End}(j-1))
+\\
+&\quad+
+\sum_{r}
+R_L(\cdot)\,
+\left(
+\prod q
+\right)
+Q(j)
+\\
+&\quad+
+R_L\!\left(1,\mathrm{Beg}(j-1)-1\right)
+\left(
+\prod q
+\right)
+Q(j).
+\end{aligned}
+\label{eq:weighted_linear}
+\end{equation}
+
+\begin{equation}
+R_L(1,n)
+=
+1-
+F_L(1,n).
+\label{eq:weighted_linear_rel}
+\end{equation}
+
+Here:
+\begin{itemize}
+\item $F_L(1,i)$ / $R_L(1,i)$: failure probability / reliability of the subsystem spanning components $1$ to $i$.
+\item $Beg(j)$, $End(j)$: boundaries of the $j^{\mathrm{th}}$ minimum failure event.
+\item $Q(j)$: joint failure probability of the components inside event $j$.
+\item The summation term folds in every admissible way the subsystem could have reached this point without failing before event $j$.
+\end{itemize}
+
+In words, Equation~(\ref{eq:weighted_linear}) walks through the minimum failure events one at a time, each time adding the new event's contribution on top of whatever failure probability had already accumulated from earlier events, while reusing previously-computed $R_L$ values rather than recomputing them. The final weighted-linear reliability is read off from Equation~(\ref{eq:weighted_linear_rel}).
+
+\subsubsection{Recursive Reliability Formulation for the Weighted Circular System}
+
+The circular version of this model has to additionally account for minimum failure events that straddle the join between the last and first component. Let $R_C(1,n)$ denote the resulting circular reliability. Following Wu and Chen~\cite{wu1994}, it is obtained by summing over admissible boundary pairs exactly as in the unweighted circular case, but now using the weighted-linear reliability for the interior:
+
+\begin{equation}
+R_C(1,n)
+=
+\sum_{(s,\ell)\in A_{k,n}}
+\left(
+\prod_{i=1}^{s-1}q_i
+\right)
+p_s
+R_L(s+1,\ell-1)
+p_\ell
+\left(
+\prod_{j=\ell+1}^{n}q_j
+\right).
+\label{eq:weighted_circular}
+\end{equation}
+
+where:
+\begin{itemize}
+\item $R_L(s+1,\ell-1)$: weighted-linear reliability of the interior subsystem bounded by $s$ and $\ell$.
+\item $\prod_{i=1}^{s-1}q_i$, $\prod_{j=\ell+1}^{n}q_j$: probabilities that everything outside the $[s,\ell]$ window has failed.
+\item $p_s,p_\ell$: probabilities that the two boundary components themselves survive.
+\item $A_{k,n}$: the set of boundary pairs $(s,\ell)$ for which the exterior region's accumulated weight stays below $k$.
+\end{itemize}
+
+As before, each admissible $(s,\ell)$ pair contributes the probability that the exterior has failed while the two boundary components survive, multiplied by the interior's weighted-linear reliability; summing across all such pairs gives the exact answer.
+
+\subsubsection{Computational Complexity}
+
+Finding all minimum failure events takes linear time, after which the weighted-linear reliability itself is obtained in $O(n)$. Extending this to the circular case costs $O(n\,\min(n,k))$ once the boundary-pair enumeration is folded in~\cite{wu1994} — again polynomial, and cheap enough for repeated use inside the search loop.
+
+\section{Proposed Hyper-Heuristic Optimisation Framework}
+
+The four evaluators in Section~3.3 can score any given arrangement exactly, but none of them says anything about which arrangement to try next — that is a separate search problem, and it is what this section addresses.
+
+The approach taken is a selection-based hyper-heuristic: rather than committing to one fixed way of perturbing the current arrangement, the framework keeps a small pool of low-level heuristics and, at every iteration, picks one of them to generate a new candidate. That candidate is then scored with the relevant exact evaluator from Section~3.3, and kept only if it beats the current solution. Working at this "meta" level — choosing between heuristics rather than following just one — gives the search more room to balance exploring new regions of the solution space against exploiting the good ones it has already found.
+
+\subsection{Overview of the Proposed Framework}
+
+Each iteration of the framework moves through four stages: build or update the current solution, evaluate its exact reliability, generate a neighbouring candidate, and decide whether to keep it. The process starts by reading a benchmark instance and building a starting arrangement, whose reliability is computed exactly using whichever formula matches the system type in question.
+
+From there, a low-level heuristic perturbs the arrangement to produce a neighbour, that neighbour is scored the same way, and it replaces the current solution only if its reliability is strictly higher; otherwise the current solution is left untouched. This loop continues until the stopping condition triggers, at which point the best arrangement seen across the entire run — along with its reliability — is returned.
+
+\subsection{Solution Representation}
+
+A candidate solution is simply a permutation of the $n$ component indices: position $i$ tells you which component currently sits in slot $i$. The search only ever rearranges these positions — the reliability value attached to a given component index never changes.
+
+Formally,
+\[
+X=(x_1,x_2,\ldots,x_n),
+\]
+with $x_i$ giving the component occupying position $i$.
+
+For example, take six components with reliabilities (0.91,\;0.84,\;0.95,0.76,
+\;0.88,\;0.97). Starting from the identity ordering
+\[
+X=(1,2,3,4,5,6),
+\]
+a single heuristic move might turn this into
+\[
+X'=(6,3,1,5,2,4),
+\]
+which puts Component~6 in the first slot, Component~3 in the second, and so on — the components themselves are unchanged, only their positions have moved.
+
+Whenever a new candidate is produced, its component reliabilities are read off in the new order and handed to the matching recursive evaluator; the number that comes back is the objective value used to compare it against the current solution.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    node distance=8mm,
+    box/.style={draw, minimum width=1cm, minimum height=0.8cm},
+    >=Stealth,
+    font=\small
+]
+\node at (4,2.8) {\textbf{Original Arrangement}};
+\node at (-0.8,2) {Position:};
+\foreach \i in {1,...,6}{ \node[box] (p\i) at (\i,2) {\i}; }
+\node at (-1.0,0.9) {Component:};
+\node[box] (c1) at (1,0.9) {C1};
+\node[box] (c2) at (2.2,0.9) {C2};
+\node[box] (c3) at (3.4,0.9) {C3};
+\node[box] (c4) at (4.6,0.9) {C4};
+\node[box] (c5) at (5.8,0.9) {C5};
+\node[box] (c6) at (7,0.9) {C6};
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6} \draw[->] (c\i)--(c\j);
+\draw[->,thick] (4,-0.2)--(4,-1);
+\node at (4,-1.5) {\textbf{After Applying a Low-Level Heuristic}};
+\node at (-0.8,-2.3) {Position:};
+\foreach \i in {1,...,6}{ \node[box] (pp\i) at (\i,-2.3) {\i}; }
+\node at (-1,-3.4) {Component:};
+\node[box] (d1) at (1,-3.4) {C6};
+\node[box] (d2) at (2.2,-3.4) {C3};
+\node[box] (d3) at (3.4,-3.4) {C1};
+\node[box] (d4) at (4.6,-3.4) {C5};
+\node[box] (d5) at (5.8,-3.4) {C2};
+\node[box] (d6) at (7,-3.4) {C4};
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6} \draw[->] (d\i)--(d\j);
+\end{tikzpicture}
+\caption{A candidate solution before and after a low-level heuristic is applied.}
+\label{fig:solution_representation}
+\end{figure}
+
+\subsection{Initial Solution Generation}
+
+Nothing is known in advance about where a good arrangement might lie, so the search starts from a uniformly random permutation, produced with the Fisher--Yates shuffle. This guarantees every ordering is equally reachable as a starting point, which in turn lets independent runs explore genuinely different parts of the solution space rather than all starting near the same spot.
+
+Once the shuffle has run, the reliability vector is reordered to match it and scored with the appropriate recursive formula; this becomes both the current solution and the first "best-so-far" record. Everything that follows is the search progressively trying to beat this starting point.
+
+\begin{algorithm}[H]
+\caption{Initial Solution Generation}
+\label{alg:initial_solution}
+\begin{algorithmic}[1]
+\Require Instance data: $n$ component reliabilities
+\Ensure Starting solution $X$ and its reliability $R(X)$
+\State Load the benchmark instance from disk.
+\State Store reliabilities as $P=(p_1,p_2,\ldots,p_n)$.
+\State Set $X=(1,2,\ldots,n)$.
+\State Shuffle $X$ uniformly at random via Fisher--Yates.
+\State Reorder $P$ to match the shuffled $X$.
+\State Score $X$ exactly, giving $R(X)$, using the recursion matching the system model.
+\State $CurrentSolution \gets X$; .
+\State \Return $(CurrentSolution,\;)$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Greedy Initialization Strategy}
+
+Starting the search from a uniformly random arrangement, as described above, makes no use of the reliability data already available for every component. This section introduces a second initialization strategy that does use this information directly: rather than shuffling components blindly, each component is first ranked by how favourably it trades off reliability against weight, and the ranked list is then folded into an arrangement that deliberately keeps strong and weak components apart from one another.
+
+\subsubsection{Priority Score}
+
+For every component $i$, define a priority score
+\[
+\rho_i =
+\begin{cases}
+\dfrac{p_i}{w_i}, & \text{weighted systems, } w_i>0,\\[6pt]
+p_i, & \text{unweighted systems, or } w_i \text{ undefined.}
+\end{cases}
+\]
+$\rho_i$ measures how much reliability a component delivers per unit of weight it would contribute to a consecutive run. A component that is both reliable and light is ranked above one that is equally reliable but heavier, since the heavier component is more likely to help push a consecutive run's accumulated weight over the threshold $k$. In the unweighted case every $w_i$ is implicitly $1$, so $\rho_i$ collapses to $p_i$ directly and the strategy reduces to ranking by raw reliability alone.
+
+\subsubsection{Alternating Placement}
+
+Once every component has a priority score, the components are sorted in descending order of $\rho_i$, giving a ranked sequence $I_1,I_2,\ldots,I_n$ with $\rho_{I_1}\geq \rho_{I_2}\geq\cdots\geq\rho_{I_n}$. Placing this ranked list directly into the arrangement would cluster all the weakest components together at one end, which is precisely the configuration most likely to produce a long consecutive run of failures. To avoid this, the greedy arrangement instead alternates from opposite ends of the ranked list — best, worst, second-best, second-worst, and so on — so that a low-priority component always ends up flanked by higher-priority neighbours rather than by other low-priority components.
+
+\begin{algorithm}[H]
+\caption{Greedy Initialization Strategy}
+\label{alg:greedy_init}
+\begin{algorithmic}[1]
+\Require Reliability vector $P=(p_1,\ldots,p_n)$, weight vector $W=(w_1,\ldots,w_n)$ (or $w_i\equiv 1$ for unweighted systems)
+\Ensure Greedy starting solution $X_g$ and its reliability $R(X_g)$
+\State Compute the priority score $\rho_i = p_i / w_i$ for every component $i$ (with $w_i\equiv 1$ when weights are not used).
+\State Sort the components in descending order of $\rho_i$ using merge sort, giving the ranked index sequence $I_1,\ldots,I_n$.
+\State Set $left \gets 1$, $right \gets n$, $position \gets 1$.
+\While{$left \leq right$}
+    \If{$left = right$}
+        \State $X_g[position] \gets I_{left}$; \; $position \gets position+1$
+    \Else
+        \State $X_g[position] \gets I_{left}$; \; $X_g[position+1] \gets I_{right}$; \; $position \gets position+2$
+    \EndIf
+    \State $left \gets left+1$; \; $right \gets right-1$
+\EndWhile
+\State Reorder $P$ (and $W$, where applicable) to match $X_g$.
+\State Score $X_g$ exactly, giving $R(X_g)$, using the recursion matching the system model.
+\State \Return $(X_g,\;R(X_g))$.
+\end{algorithmic}
+\end{algorithm}
+
+Figure~\ref{fig:greedy_init} illustrates the process for six components. Once ranked by priority score, the arrangement is built by repeatedly taking one component from the top of the ranking and one from the bottom, working inward until every position is filled.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    comp/.style={draw,rectangle,minimum width=0.9cm,minimum height=0.8cm,font=\small},
+    >=Stealth
+]
+\node at (4.2,2.4) {\textbf{Ranked by Priority Score (Descending)}};
+\node[comp] (r1) at (0,1.2) {C3};
+\node[comp] (r2) at (1.2,1.2) {C6};
+\node[comp] (r3) at (2.4,1.2) {C1};
+\node[comp] (r4) at (3.6,1.2) {C5};
+\node[comp] (r5) at (4.8,1.2) {C2};
+\node[comp] (r6) at (6.0,1.2) {C4};
+\node at (0,0.6) {\scriptsize highest};
+\node at (6.0,0.6) {\scriptsize lowest};
+\draw[->,very thick] (3.0,0.0)--(3.0,-0.9);
+\node at (4.2,-1.6) {\textbf{Greedy Arrangement (Alternating)}};
+\node[comp] (g1) at (0,-2.8) {C3};
+\node[comp] (g2) at (1.2,-2.8) {C4};
+\node[comp] (g3) at (2.4,-2.8) {C6};
+\node[comp] (g4) at (3.6,-2.8) {C2};
+\node[comp] (g5) at (4.8,-2.8) {C1};
+\node[comp] (g6) at (6.0,-2.8) {C5};
+\end{tikzpicture}
+\caption{Greedy Initialization: components are ranked by priority score and then interleaved from both ends of the ranking, so that low-priority components are never placed next to one another.}
+\label{fig:greedy_init}
+\end{figure}
+
+\subsubsection{Two Roles for the Greedy Arrangement}
+
+The greedy arrangement produced by Algorithm~\ref{alg:greedy_init} is used in two distinct ways in this dissertation, both of which are reported separately in Chapter~5:
+
+\begin{enumerate}
+    \item \textbf{Greedy strategy (standalone).} The arrangement $X_g$ is scored once with the appropriate exact recursion and reported directly, with no subsequent search applied. This isolates how much of the overall improvement comes from the greedy construction rule on its own, independent of any hyper-heuristic search.
+    \item \textbf{Greedy strategy + Hyper-Heuristics.} The arrangement $X_g$ is instead handed to Algorithm~\ref{alg:hyperheuristic} as its starting solution, in place of the uniformly random arrangement produced by Algorithm~\ref{alg:initial_solution}. The selection hyper-heuristic then proceeds exactly as described in Section~3.4.6, applying the same low-level heuristics under the same acceptance and stopping criteria; only the starting point differs.
+\end{enumerate}
+
+Because the two initialization strategies plug into the same downstream machinery — the same exact evaluators from Section~3.3, the same low-level heuristics from Section~3.4.5, and the same acceptance and stopping rules — any difference in final reliability between a random-seeded run and a greedy-seeded run can be attributed specifically to the quality of the starting arrangement, which is exactly the comparison Chapter~5 sets out to make.
+
+\subsubsection{Computational Complexity}
+
+Sorting $n$ components by priority score with merge sort costs $O(n\log n)$, and the alternating placement pass afterwards costs $O(n)$, so generating a greedy arrangement costs $O(n\log n)$ overall. This is incurred once, before the search begins, rather than on every iteration, so it adds negligible overhead next to the cost of the exact evaluators in Section~3.3 that dominate the running time of the search itself.
+
+\subsection{Exact Reliability Evaluation Module}
+
+This module is the piece the rest of the framework leans on most heavily: every time a low-level heuristic proposes a new arrangement, this is what turns that arrangement into a number the search can act on.
+
+It routes each candidate to the correct recursion automatically based on the declared system type — Hwang's algorithm for linear systems, the extended recursion for circular systems, and the Wu–Chen formulae for the weighted cases — and because all four are exact, no candidate is ever scored approximately.
+
+Concretely, the module reorders the reliability vector to match the candidate permutation, feeds it to the selected recursion, and returns the resulting reliability, which the search then compares against the current solution's reliability to decide whether to accept the move.
+
+Since this module runs once per iteration without fail, its cost is effectively the framework's cost — which is precisely why exact-but-polynomial recursions were chosen over anything more expensive, even at the cost of extra implementation complexity~\cite{hwang1982,antonopoulou1987,wu1994}.
+
+\begin{algorithm}[H]
+\caption{Selection Hyper-Heuristic Optimisation Framework}
+\label{alg:hyperheuristic}
+\begin{algorithmic}[1]
+\Require Reliability vector $P$, threshold $k$, iteration budget $MaxIter$
+\Ensure Best arrangement found and its reliability
+\State Build a starting solution $X$ via Algorithm~\ref{alg:initial_solution}.
+\State Score it: $R(X)$.
+\State $BestSolution \gets X$; \; $BestReliability \gets R(X)$
+\For{$iter=1$ \textbf{to} $MaxIter$}
+    \State Draw one low-level heuristic from the pool.
+    \State Apply it to $X$, producing a candidate $X'$.
+    \State Score the candidate: $R(X')$.
+    \If{$R(X') > R(X)$}
+        \State $X \gets X'$; \; $R(X) \gets R(X')$
+        \If{$R(X) > BestReliability$}
+            \State $BestSolution \gets X$; \; $BestReliability \gets R(X)$
+        \EndIf
+    \EndIf
+\EndFor
+\State \Return $(BestSolution,\;BestReliability)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Low-Level Heuristics}
+
+Three operators generate new candidates during the search, each disturbing the current arrangement in a structurally different way, so that the framework is never stuck exploring only one kind of neighbourhood. Relying on just one operator would restrict the search to a single family of moves; giving the hyper-heuristic several to choose from lets it adapt its strategy as the search progresses.
+
+Every operator is required to output a valid permutation, and — as with everything else in this framework — the output is only kept if its exact reliability beats the current solution's. The three operators implemented are Move Block, Half Reverse, and Ruin and Recreate.
+
+\subsubsection{Move Block Heuristic}
+
+Move Block selects a contiguous run of components and lifts the whole run out, reinserting it — internal order intact — somewhere else in the sequence; everything else shifts over to close the gap and make room.
+
+Because it moves a whole chunk of the arrangement at once rather than a single component, this operator tends to make a bigger structural change per move than a single swap would, which is useful for escaping local optima, while still keeping the moved block's internal structure intact in case that structure was doing something useful. As always, reliability is the only thing that decides whether the move is kept.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    comp/.style={draw,rectangle,minimum width=0.9cm,minimum height=0.8cm,font=\small},
+    >=Stealth
+]
+\node at (4.8,2.2) {\textbf{Before Applying Move Block}};
+\node[comp] (a1) at (0,1) {C1};
+\node[comp] (a2) at (1.2,1) {C2};
+\node[comp,fill=gray!20] (a3) at (2.4,1) {C3};
+\node[comp,fill=gray!20] (a4) at (3.6,1) {C4};
+\node[comp,fill=gray!20] (a5) at (4.8,1) {C5};
+\node[comp] (a6) at (6.0,1) {C6};
+\node[comp] (a7) at (7.2,1) {C7};
+\node[comp] (a8) at (8.4,1) {C8};
+\draw[thick] (2.0,0.4) rectangle (5.2,1.6);
+\node at (3.6,0.05) {\small Selected Block};
+\draw[->,very thick] (4.2,-0.5) -- (4.2,-1.5);
+\node at (4.8,-2.2) {\textbf{After Applying Move Block}};
+\node[comp] (b1) at (0,-3.4) {C1};
+\node[comp] (b2) at (1.2,-3.4) {C2};
+\node[comp] (b3) at (2.4,-3.4) {C6};
+\node[comp] (b4) at (3.6,-3.4) {C7};
+\node[comp,fill=gray!20] (b5) at (4.8,-3.4) {C3};
+\node[comp,fill=gray!20] (b6) at (6.0,-3.4) {C4};
+\node[comp,fill=gray!20] (b7) at (7.2,-3.4) {C5};
+\node[comp] (b8) at (8.4,-3.4) {C8};
+\draw[thick] (4.4,-4.0) rectangle (7.6,-2.8);
+\node at (6.0,-4.35) {\small Block Inserted Here};
+\end{tikzpicture}
+\caption{Move Block heuristic: a contiguous block is lifted from its current position and placed elsewhere, preserving the internal order of the block.}
+\label{fig:move_block}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Move Block Heuristic}
+\label{alg:moveblock}
+\begin{algorithmic}[1]
+\Require Current arrangement $X$
+\Ensure Perturbed arrangement $X'$
+\State Pick two positions $i<j$ at random, marking the block $X[i\ldots j]$.
+\State Remove that block from $X$.
+\State Pick a random insertion point $k$ in what remains.
+\State Splice the block back in at position $k$ to form $X'$.
+\State \Return $X'$.
+\end{algorithmic}
+\end{algorithm}
+
+Since the arrangement only needs one pass to cut out and reinsert the block, the cost of this operator is $O(n)$.
+
+\subsubsection{Half Reverse Heuristic}
+
+Half Reverse cuts the arrangement into two halves at some position, flips the ordering of one half, and glues the two halves back together. Every component stays in the sequence — only the internal order of one half changes.
+
+Compared with Move Block, this is a much coarser move: reversing half the arrangement can reach regions of the solution space that small local tweaks simply cannot get to, while still guaranteeing a valid permutation comes out the other end. Again, the result is only kept if it improves on the current reliability.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+comp/.style={draw,rectangle,minimum width=0.9cm,minimum height=0.8cm,font=\small},
+>=Stealth
+]
+\node at (4.5,2.2) {\textbf{Before Applying Half Reverse}};
+\foreach \x/\c in {0/C1,1.2/C2,2.4/C3,3.6/C4,4.8/C5,6/C6,7.2/C7,8.4/C8}
+{ \node[comp] at (\x,1) {\c}; }
+\draw[dashed] (4.2,0.3)--(4.2,1.7);
+\node at (4.2,-0.1) {\small Split};
+\draw[->,very thick] (4.2,-0.6)--(4.2,-1.5);
+\node at (4.5,-2.1) {\textbf{After Applying Half Reverse}};
+\foreach \x/\c in {0/C1,1.2/C2,2.4/C3,3.6/C4,4.8/C8,6/C7,7.2/C6,8.4/C5}
+{ \node[comp] at (\x,-3.2) {\c}; }
+\draw[dashed] (4.2,-3.9)--(4.2,-2.5);
+\end{tikzpicture}
+\caption{Half Reverse heuristic: the arrangement is split into two halves and one half is reversed while the other is left unchanged.}
+\label{fig:halfreverse}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Half Reverse Heuristic}
+\label{alg:halfreverse}
+\begin{algorithmic}[1]
+\Require Current arrangement $\pi$
+\Ensure Perturbed arrangement $\pi'$
+\State Split $\pi$ into two equal-length halves.
+\State Choose one half to reverse.
+\State Reverse the chosen half in place.
+\State Join the untouched half with the reversed half to form $\pi'$.
+\State \Return $\pi'$.
+\end{algorithmic}
+\end{algorithm}
+
+Reversing one half needs a single pass over it, so the cost here is also $O(n)$.
+
+\subsubsection{Ruin and Recreate Heuristic}
+
+Ruin and Recreate takes a more disruptive approach: it strips a subset of components out of the arrangement — leaving the rest in their existing relative order — and then reinserts the removed components at new positions, effectively rebuilding a good chunk of the solution from scratch.
+
+Because this operator reconstructs a significant fraction of the arrangement rather than nudging it slightly, it is well placed to knock the search out of a local optimum that the smaller-scale operators can't escape, while still leaving the untouched components in place so nothing useful is thrown away unnecessarily. As with the other two operators, the rebuilt arrangement only replaces the current one if it scores higher.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+comp/.style={draw,rectangle,minimum width=0.9cm,minimum height=0.8cm,font=\small},
+>=Stealth
+]
+\node at (4.5,2.4) {\textbf{Current Arrangement}};
+\foreach \x/\c in {0/C1,1.2/C2,2.4/C3,3.6/C4,4.8/C5,6/C6,7.2/C7,8.4/C8}
+{ \node[comp] at (\x,1.2) {\c}; }
+\draw[red,thick] (2.0,0.6) rectangle (5.2,1.8);
+\node[red] at (3.6,0.1) {\small Removed Components};
+\draw[->,very thick] (4.2,-0.4)--(4.2,-1.3);
+\node at (4.5,-2.0) {\textbf{After Ruin and Recreate}};
+\foreach \x/\c in {0/C1,1.2/C6,2.4/C2,3.6/C4,4.8/C7,6/C3,7.2/C8,8.4/C5}
+{ \node[comp] at (\x,-3.1) {\c}; }
+\draw[blue,thick] (0.2,-3.7) rectangle (8.8,-2.5);
+\node[blue] at (4.5,-4.2) {\small Components Reinserted at New Positions};
+\end{tikzpicture}
+\caption{Ruin and Recreate heuristic: a subset of components is removed and reinserted at different positions to generate a new candidate arrangement.}
+\label{fig:ruin_recreate}
+\end{figure}
+
+Removal and reinsertion each touch a component at most once, so this operator also runs in $O(n)$.
+
+\subsection{Selection Hyper-Heuristic}
+
+At each iteration, the framework has to decide which of the three operators above to apply — this decision is what makes it a hyper-heuristic rather than a plain local search. The current implementation draws one operator from $\{$Move Block, Half Reverse, Ruin and Recreate$\}$ and applies it directly to the current arrangement. The three were chosen because they cover different kinds of structural change: Move Block relocates a block without touching its internal order, Half Reverse flips a large contiguous section, and Ruin and Recreate reconstructs a good part of the arrangement wholesale. Between them, they give the search both fine-grained and coarse-grained moves.
+
+Whichever operator is chosen, its output is scored exactly and compared against the current arrangement: an improvement is accepted, and anything else is discarded, leaving the current arrangement unchanged. The search keeps repeating this until it hits its stopping condition, at which point it reports back the best arrangement it ever found.
+
+The starting solution $X$ handed to Algorithm~\ref{alg:hyperheuristic} may come from either initialization strategy described earlier in this chapter: the uniformly random arrangement of Algorithm~\ref{alg:initial_solution} (Section~3.4.3), or the greedy arrangement of Algorithm~\ref{alg:greedy_init} (Section~3.4.4). Both configurations run the identical selection hyper-heuristic procedure from that point onward, applying the same three low-level heuristics under the same acceptance and stopping criteria; only the quality of the starting arrangement differs between them. This is precisely the distinction between the "hyper-heuristic approach" and "Greedy strategy~+~Hyper-Heuristics" results reported in Chapter~5.
+
+\subsection{Acceptance Criterion}
+
+Acceptance here is strictly improving: a new candidate replaces the current arrangement only if its reliability is strictly greater. Writing $R(\pi)$ and $R(\pi')$ for the current and candidate reliabilities respectively,
+\[
+\pi =
+\begin{cases}
+\pi', & \text{if } R(\pi') > R(\pi),\\
+\pi,  & \text{otherwise.}
+\end{cases}
+\]
+
+Whenever such an accepted move also beats the best reliability seen anywhere in the run so far, both the recorded best arrangement and its reliability are updated to match. This means the best solution on record can only ever improve as the run proceeds — it never gets worse.
+
+\subsection{Stopping Criterion}
+
+The search simply runs for a fixed number of iterations, $MaxIter$, and stops. Fixing this budget in advance keeps comparisons across different benchmark instances fair, since every instance gets the same amount of search effort regardless of its size. Whatever arrangement holds the best reliability value when the budget runs out is the one reported as the final answer.
+
+
+
+\subsection{Computational Complexity Analysis}
+
+Each iteration costs two things: generating a new candidate, and scoring it.
+
+All three low-level heuristics touch the arrangement at most once, so generating a candidate is always $O(n)$ regardless of which operator is chosen. Scoring, by contrast, depends on which system type is being optimised:
+
+\begin{itemize}
+\item Linear system: $O(nk)$
+\item Circular system: $O(nk^{2})$
+\item Weighted linear system: $O(n)$
+\item Weighted circular system: $O(n\min(n,k))$
+\end{itemize}
+
+In every one of these four cases, the $O(n)$ generation cost is dwarfed by the evaluation cost, so the per-iteration cost is essentially just the evaluation cost, $C_R$. Running the search for $T$ iterations therefore costs
+\[
+O(T \times C_R)
+\]
+overall — a bound that stays polynomial no matter which of the four system types is chosen, which is what makes the framework practical to run on benchmark instances of realistic size.

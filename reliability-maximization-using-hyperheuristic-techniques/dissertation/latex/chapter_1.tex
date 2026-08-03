@@ -1,0 +1,200 @@
+\chapter{Introduction}
+
+\section{Background and Context}
+
+Reliability of systems is increasingly important in modern engineering as the systems themselves become far more complex. Whether it is communication networks, industrial manufacturing plants, transportation infrastructure, electrical power systems, or embedded control systems in devices, they all need to run without interruption or face serious consequences. The cascading effects of component failures are a major concern in engineering, since the knowledge of the behavior of the system in such situations is crucial for operational resilience.
+
+Reliability engineering is concerned with one basic idea: the degree to which a system duly accomplishes its intended function under specified conditions for a specified period of time \cite{Kuo2007}.Discussions of system reliability often mention that the overall reliability of a system cannot just be expressed as a function of component reliabilities considered in isolation, and in fact because architecture describes the ways components interact with one another (and thus may or may not depend on one another), the way that failures might manifest across this architectural structure must be taken into account to arrive at an assessment of how failure will affect the actual functioning of the entire system.
+
+\subsection{Standard Reliability Frameworks}
+
+Traditionally, engineering has used three basic architectural models: configurations in series, configurations in parallel, and k-out-of-n arrangement  \cite{Kuo2007}.Systems with components connected in series will fail entirely if any one of the components fails. On the contrary, in case of parallel arrangements, a system can still maintain its functionality as long as at least one component is still functioning. A k-out-of-n system requires k or more components to fail before the entire system ceases functioning, irrespective of which components fail or their location
+
+These conventional frameworks are most useful when the collapse of the system is determined only by the number of failed components. But many systems in the real world behave quite differently. In practical applications, the location of failures, whether they occur together or scattered, can dramatically alter system outcome, a characteristic not captured by conventional models.
+
+\subsection{The Consecutive-$k$-out-of-$n$:F System Model}
+
+Chiang and Niu were aware of this limitation and therefore introduced a new framework, the consecutive-k-out-of-n:F model \cite{chiang1981}. Their approach is fundamentally different: a system of n components in series fails whenever k or more consecutive components fail.The key distinction from traditional models is that this formulation makes explicit the role of spatial arrangement—reliability now depends not merely on how many components fail but critically on whether those failures cluster together.
+
+Many practical systems attest to the importance of this positional aspect. The model is very important in case of consecutive failures causing a lot of damage, but scattered failures do not. Consider a communication relay network in which a chain of relay stations are arranged sequentially for transmission. The simultaneous failure of two adjacent stations completely breaks the link, but two isolated failures somewhere else in the network may not. Similarly, oil transport pipelines have pump stations at intervals along the pipeline. Single pump station failures can be tolerated, because the pressure will be compensated by the other stations. If two pump stations in a row fail, the oil cannot flow and the pipeline is shut down completely.
+
+Hwang developed computational methods based on recursive relations for the exact reliability calculation for linear and circular configurations with different component reliabilities following the work of Chiang and Niu  \cite{hwang1982}. These recursive approaches resulted in a dramatic reduction of the computational burden. Wu and Chen later generalized the model further by including component weights  \cite{wu1994}—each component can now be assigned with a weighting factor to indicate its relative importance. The system failure is no longer based on the number of failed components but on the total weight of the consecutive failed components.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    scale=0.85,
+    transform shape,
+    every node/.style={font=\footnotesize}
+]
+
+% Components
+\foreach \i in {1,...,7}
+{
+    \node[draw, circle, minimum size=0.7cm] (L\i) at (1.4*\i,0) {$C_{\i}$};
+}
+
+% Connections
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7}
+{
+    \draw (L\i) -- (L\j);
+}
+
+\end{tikzpicture}
+\caption{A linear consecutive-$k$-out-of-$n$:F system with $n=7$ components. Components are arranged sequentially; the first and last components ($C_1$ and $C_7$) are not adjacent to one another.}
+\label{fig:linear_system}
+\end{figure}
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    scale=0.85,
+    transform shape,
+    every node/.style={font=\footnotesize}
+]
+
+% Circular arrangement of 7 components
+\def\n{7}
+\def\radius{2}
+
+\foreach \i in {1,...,\n}
+{
+    \pgfmathsetmacro{\angle}{90 - (360/\n)*(\i-1)}
+    \node[draw, circle, minimum size=0.7cm] (C\i) at (\angle:\radius) {$C_{\i}$};
+}
+
+% Connections around the circle, including wraparound
+\foreach \i in {1,...,\n}
+{
+    \pgfmathtruncatemacro{\next}{mod(\i,\n)+1}
+    \draw (C\i) -- (C\next);
+}
+
+\end{tikzpicture}
+\caption{A circular consecutive-$k$-out-of-$n$:F system with $n=7$ components. Components form a closed loop, so $C_7$ and $C_1$ are adjacent, allowing a run of consecutive failures to wrap around the boundary.}
+\label{fig:circular_system}
+\end{figure}
+
+
+\subsection{System Configurations}
+
+The present work addresses four distinct consecutive system configurations:
+
+\begin{enumerate}
+\item \textbf{Linear}: Components positioned sequentially along a line, where the first and last components remain disconnected from one another.
+\item \textbf{Circular}: Components form a closed loop, permitting the last component to connect to the first, allowing failures to propagate around the full circle.
+\item \textbf{Weighted variants (Linear and Circular)}: Each component carries a weight representing its contribution level; the system fails based on cumulative weight of failed consecutive segments rather than the count of failed units \cite{wu1994}.
+\end{enumerate}
+
+\section{Problem Definition and Motivation}
+
+Computational methods for assessing system reliability have been highly developed over several decades. Reliability evaluation has become feasible through algorithms based on recursive logic and efficient computational approaches \cite{hwang1982}. However, these tools only answer half of the question: given a particular configuration of components, what is the resultant reliability?
+They do not respond to a more practical question: given a collection of components with specified individual reliabilities, how should these components be ordered to obtain the highest possible system reliability?
+In real-world engineering applications, parts are often different in unreliability.
+Such differences are created by manufacturing tolerances, variations in operating environments, component aging and maintenance histories. Hence the different orderings of identical component sets resulted in different overall system reliabilities.The problem becomes combinatorial: out of n! arrangements the problem of finding the arrangement that maximizes reliability becomes computationally challenging as ngrows, making brute-force enumeration impractical for moderately sized systems.
+Heuristic optimization based search methods provide a practical way forward. Instead of exhaustively evaluating every possible arrangement heuristically intelligently navigate the search space, trading off solution quality and computational requirements \cite{burke2013}.Many difficult optimization problems have been solved successfully with their help
+
+\begin{figure}[ht]
+\centering
+\captionsetup{font=small}
+
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{(a) System Survives}
+
+\vspace{0.2cm}
+
+\begin{tikzpicture}[
+    scale=0.70,
+    transform shape,
+    every node/.style={font=\footnotesize}
+]
+
+% Components
+\foreach \i in {1,...,7}
+{
+    \node (E\i) at (1.2*\i,0) {$C_{\i}$};
+}
+
+% Connections
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7}
+{
+    \draw (E\i) -- (E\j);
+}
+
+% Failed components (non-consecutive; only 2 in a row, not 3)
+\node at (2.4,-0.55) {$\times$};
+\node at (3.6,-0.55) {$\times$};
+\node at (7.2,-0.55) {$\times$};
+
+\end{tikzpicture}
+
+\vspace{0.15cm}
+
+{\footnotesize $C_2, C_3, C_7$ fail; longest consecutive run is $2 < k$}
+
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{(b) System Fails}
+
+\vspace{0.2cm}
+
+\begin{tikzpicture}[
+    scale=0.70,
+    transform shape,
+    every node/.style={font=\footnotesize}
+]
+
+% Components
+\foreach \i in {1,...,7}
+{
+    \node (F\i) at (1.2*\i,0) {$C_{\i}$};
+}
+
+% Connections
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/7}
+{
+    \draw (F\i) -- (F\j);
+}
+
+% Failed components (three consecutive)
+\node at (3.6,-0.55) {$\times$};
+\node at (4.8,-0.55) {$\times$};
+\node at (6.0,-0.55) {$\times$};
+
+\end{tikzpicture}
+
+\vspace{0.15cm}
+
+{\footnotesize $C_3, C_4, C_5$ fail consecutively ($k=3$)}
+
+\end{minipage}
+
+\caption{Illustration of a consecutive-3-out-of-7:F system. In (a), the failed components do not form a run of three or more consecutive failures, so the system continues to operate. In (b), three consecutive components ($C_3$, $C_4$, $C_5$) fail, causing the system to fail.}
+\label{fig:consecutive_system_k3}
+\end{figure}
+
+\section{Research Objectives}
+
+The goal of this research is to develop an integrated optimization
+framework merging exact reliability computation with heuristic search to find better component arrangements over all four consecutive system types.
+The specific objectives are:
+
+\begin{enumerate}
+\item Study the mathematical models and algorithmic methods for exact reliability evaluation reported in the literature in all four configurations.
+\item Develop and implement exact reliability evaluation algorithms based on recursive formulations taken from the published work.
+\item  Develop heuristic based solution methods that improve component ar rangements for improved system reliability.
+\item Build a hyper-heuristic framework that intelligently selects among and applies multiple lower-level heuristic methods.
+\item Assess whether greedy initialization improves the efficiency of the hyper-heuristic optimization process.
+\item Conduct computational comparison of all proposed approaches on problems of varying difficulty and configuration types.
+\item Measure the practical improvements achieved across each system category.
+\end{enumerate}
+
+\section{Scope and Contributions}
+
+This work limits its focus to arranging existing components using heuristic optimization methods. The research assumes component reliabilities are established beforehand and remain constant. Systems studied are non-repairable, with independent component behaviors, aligning with the foundation assumptions of the reliability equations used. The analysis does not extend to dependent component failures, systems that can be repaired, time-varying reliability models, simultaneous optimization across multiple competing objectives, or architectural redesign.
+
+The work makes six main contributions: (1) a unified optimization architecture combining exact reliability calculation with heuristic methods for all four system models, (2) complete realization of reliability algorithms for each model based on recursive equations from literature, (3) an optimization framework using hyper-heuristics to intelligently guide low-level search heuristics, (4) investigation of how initial solution construction through greedy methods affects optimization outcome, (5) extensive computational testing on benchmark problems across model types and sizes, and (6) detailed comparison of direct reliability evaluation against heuristic, greedy, and hybrid approaches in improving system reliability.

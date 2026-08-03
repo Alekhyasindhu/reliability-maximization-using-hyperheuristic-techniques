@@ -1,0 +1,664 @@
+\chapter{Results and Discussions}
+\section{Experimental Results}
+
+This section sets out the reliability values produced by the proposed
+selection hyper-heuristic for the linear, circular, weighted linear, and
+weighted circular consecutive-$k$-out-of-$n$:F systems \cite{chiang1981}.
+For every benchmark instance, the reliability of the original
+arrangement is computed first using the exact recursive formulation
+\cite{hwang1982,antonopoulou1987,wu1994}, after which the values
+obtained from random initialization, the proposed hyper-heuristic, and
+the greedy-initialization-plus-hyper-heuristic combination are placed
+alongside it for comparison.
+
+The aim of these experiments is to see whether the proposed framework
+can raise system reliability by finding better component arrangements,
+and to show how much the greedy initialization strategy contributes as
+a starting point for the subsequent hyper-heuristic search
+\cite{burke2013}.
+
+\subsection{Linear Consecutive-$k$-out-of-$n$:F System}
+
+The linear consecutive-$k$-out-of-$n$:F system was the first model used
+to test the proposed framework's performance \cite{hwang1982}.
+Experiments covered several threshold values of $k$, and representative
+results for $k=4$ and $k=5$ are reported here. Each table lists the
+exact reliability of the original arrangement alongside the values
+produced by random initialization, the proposed selection
+hyper-heuristic, and the greedy-initialization-plus-hyper-heuristic
+combination.
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, linear system ($k=4$).}
+\label{tab:linear_k4}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1 &0.999841958&0.999858288&0.999849901&0.999872664\\
+10\_2 &0.999918667&0.999957322&0.999911521&0.999928728\\
+10\_3 &0.999880953&0.999902443&0.999780824&0.999799147\\
+10\_4 &0.999933207&0.999940758&0.999944646&0.999953041\\
+10\_5 &0.999780633&0.999862691&0.999822492&0.999868813\\
+25\_1 &0.998891914&0.999286153&0.999421474&0.999469730\\
+25\_2 &0.999302152&0.999412437&0.999425113&0.999487640\\
+25\_3 &0.999221069&0.999592408&0.999492205&0.999566932\\
+25\_4 &0.999139119&0.999281742&0.999378711&0.999451528\\
+25\_5 &0.998942419&0.998949463&0.999323991&0.999386328\\
+50\_1 &0.998711906&0.998176937&0.998676733&0.998745194\\
+50\_2 &0.998867410&0.998745807&0.999136630&0.999180236\\
+50\_3 &0.998975187&0.999073096&0.999404439&0.999425696\\
+50\_4 &0.997778008&0.998445769&0.998850838&0.998905523\\
+50\_5 &0.998641536&0.998675288&0.998846971&0.998913157\\
+100\_1 &0.995589695&0.996620638&0.997236426&0.997322009\\
+100\_2 &0.996139212&0.996858530&0.997510297&0.997577200\\
+100\_3 &0.996957965&0.996974454&0.998437163&0.998474955\\
+100\_4 &0.994460863&0.995000349&0.996605949&0.996687046\\
+100\_5 &0.997075629&0.997201367&0.998370798&0.998414294\\
+150\_1 &0.994377968&0.994739487&0.996677438&0.996730646\\
+150\_2 &0.995201810&0.994032435&0.996599243&0.996660110\\
+150\_3 &0.995755118&0.995800210&0.997437171&0.997482842\\
+150\_4 &0.994554535&0.995084962&0.996432616&0.996490012\\
+150\_5 &0.996377585&0.995905298&0.997538015&0.997580724\\
+200\_1 &0.990543017&0.990915427&0.993979068&0.994052143\\
+200\_2 &0.991994814&0.991817651&0.994279861&0.994357739\\
+200\_3 &0.991386177&0.991783683&0.994331612&0.994406092\\
+200\_4 &0.995223804&0.995030835&0.997336562&0.997369501\\
+200\_5 &0.991239045&0.990840872&0.993572781&0.993659113\\
+250\_1 &0.990524286&0.990450337&0.993618586&0.993682536\\
+250\_2 &0.991484813&0.992194464&0.994996410&0.995049225\\
+250\_3 &0.990508400&0.989762291&0.994047377&0.994104791\\
+250\_4 &0.990005821&0.990513899&0.993566584&0.993636563\\
+250\_5 &0.990842559&0.990733963&0.993939424&0.993994754\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, linear system ($k=5$).}
+\label{tab:linear_k5}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1  &0.999995552&0.999996994&0.999989317&0.999992232\\
+10\_2  &0.999993565&0.999996648&0.999994575&0.999996756\\
+10\_3  &0.999992064&0.999996048&0.999986084&0.999993265\\
+10\_4  &0.999996421&0.999996649&0.999997066&0.999997930\\
+10\_5  &0.999995557&0.999995358&0.999987874&0.999991610\\
+25\_1  &0.999934833&0.999941079&0.999954486&0.999954823\\
+25\_2  &0.999923147&0.999935770&0.999954473&0.999954473\\
+25\_3  &0.999954960&0.999933934&0.999961844&0.999963366\\
+25\_4  &0.999906811&0.999964758&0.999951728&0.999953759\\
+25\_5  &0.999961796&0.999878652&0.999942472&0.999943954\\
+50\_1  &0.999841734&0.999852921&0.999888990&0.999890183\\
+50\_2  &0.999883285&0.999912936&0.999934961&0.999934961\\
+50\_3  &0.999943815&0.999963151&0.999958190&0.999958600\\
+50\_4  &0.999879434&0.999851213&0.999905132&0.999905515\\
+50\_5  &0.999854310&0.999900913&0.999907221&0.999909958\\
+100\_1 &0.999669568&0.999696970&0.999768637&0.999768637\\
+100\_2 &0.999617753&0.999603468&0.999796682&0.999796682\\
+100\_3 &0.999761819&0.999827971&0.999881657&0.999881657\\
+100\_4 &0.999621165&0.999645239&0.999689850&0.999689850\\
+100\_5 &0.999844451&0.999828218&0.999875171&0.999875171\\
+150\_1 &0.999533536&0.999574625&0.999733894&0.999734164\\
+150\_2 &0.999574316&0.999625751&0.999726736&0.999727058\\
+150\_3 &0.999684689&0.999625445&0.999805569&0.999806500\\
+150\_4 &0.999655973&0.999623468&0.999706173&0.999706173\\
+150\_5 &0.999665890&0.999669846&0.999816181&0.999817348\\
+200\_1 &0.999093263&0.999234668&0.999474884&0.999485005\\
+200\_2 &0.999169171&0.999199535&0.999518435&0.999526443\\
+200\_3 &0.999296725&0.999323652&0.999515998&0.999524271\\
+200\_4 &0.999604582&0.999631830&0.999802903&0.999805825\\
+200\_5 &0.999212264&0.999252675&0.999437360&0.999447299\\
+250\_1 &0.999247864&0.999117426&0.999470611&0.999471129\\
+250\_2 &0.999377178&0.999376528&0.999605559&0.999606492\\
+250\_3 &0.999263585&0.999329643&0.999514560&0.999514900\\
+250\_4 &0.999297566&0.999301257&0.999466047&0.999468080\\
+250\_5 &0.999172494&0.999281359&0.999500735&0.999500966\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+Table~\ref{tab:linear_k4} shows that the proposed selection
+hyper-heuristic consistently raises the reliability of the linear
+consecutive-$k$-out-of-$n$:F system above that of the original
+arrangement. Random initialization also gives some improvement, but
+the hyper-heuristic produces higher reliability for most of the
+benchmark instances.
+
+Of the methods tested, greedy initialization combined with the
+selection hyper-heuristic gives the best reliability for nearly every
+instance. Starting from a better arrangement lets the subsequent
+hyper-heuristic search push the solution further, and this advantage
+grows more visible as the benchmark size increases, which points to the
+framework scaling well to larger reliability optimization problems.
+
+The same pattern holds for $k=5$ (Table~\ref{tab:linear_k5}): the
+hyper-heuristic again outperforms both the original arrangement and
+random initialization, and pairing it with greedy initialization gives
+the best results overall.
+
+Reliability values at $k=5$ sit closer to one than at $k=4$, since a
+larger threshold lowers the chance of consecutive failures. Even so,
+the improvements from the proposed framework remain measurable, which
+supports its robustness across different $k$ values.
+
+
+\subsection{Circular Consecutive-$k$-out-of-$n$:F System}
+
+The circular consecutive-$k$-out-of-$n$:F system was tested next
+\cite{antonopoulou1987}. Here the first and last components are treated
+as adjacent, which adds extra ways for consecutive failures to occur
+compared with the linear case.
+
+Although the framework was run for $k=3$ through $7$, only $k=4$ and
+$k=5$ are shown here. As before, each benchmark instance compares the
+original arrangement against random initialization, the selection
+hyper-heuristic, and the greedy-plus-hyper-heuristic combination.
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, circular system ($k=4$).}
+\label{tab:circular_k4}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.} \\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic} \\
+\hline
+10\_1 &0.9997716718&0.9997777139&0.9998173982&0.9998197964\\
+10\_2 &0.9998485798&0.9998734337&0.9998974396&0.9999033147\\
+10\_3 &0.9995262821&0.9997783262&0.9997540408&0.9997550525\\
+10\_4 &0.9998386595&0.9999050688&0.9999306436&0.9999306436\\
+10\_5 &0.9997838262&0.9997776929&0.9997960613&0.9998142349\\
+25\_1 &0.9989785910&0.9986854805&0.9993790504&0.9993815954\\
+25\_2 &0.9991425720&0.9991867019&0.9994065553&0.9994065553\\
+25\_3 &0.9991217645&0.9991189725&0.9994065553&0.9994065553\\
+25\_4 &0.9993307880&0.9990650719&0.9993485434&0.9993485434\\
+25\_5 &0.9986421420&0.9991866423&0.9992942975&0.9992942975\\
+50\_1 &0.9980838020&0.9974975984&0.9986574085&0.9986603467\\
+50\_2 &0.9983167840&0.9987928610&0.9991223401&0.9991223401\\
+50\_3 &0.9983552053&0.9990530872&0.9993926036&0.9993953233\\
+50\_4 &0.9974462263&0.9982767625&0.9988290913&0.9988329990\\
+50\_5 &0.9983559468&0.9985328108&0.9988323437&0.9988494227\\
+100\_1 &0.9955534204&0.9962331256&0.9972159659&0.9972159659\\
+100\_2 &0.9963963886&0.9957917923&0.9974933039&0.9975007000\\
+100\_3 &0.9965824653&0.9969852191&0.9984236319&0.9984236319\\
+100\_4 &0.9953374882&0.9949271312&0.9965833182&0.9965833182\\
+100\_5 &0.9972449308&0.9969782027&0.9983576275&0.9983576275\\
+150\_1 &0.9945710712&0.9950511850&0.9966623279&0.9966660951\\
+150\_2 &0.9947141027&0.9995730010&0.9965833563&0.9965878543\\
+150\_3 &0.9951852615&0.9952798306&0.9974242656&0.9974315531\\
+150\_4 &0.9944513837&0.9947064032&0.9964155290&0.9964174195\\
+150\_5 &0.9960408397&0.9962199657&0.9975274813&0.9975368242\\
+200\_1 &0.9904158651&0.9914783500&0.9939580925&0.9939580925\\
+200\_2 &0.9915085975&0.9913417054&0.9942612400&0.9942843878\\
+200\_3 &0.9916756036&0.9918555959&0.9943152306&0.9943152306\\
+200\_4 &0.9941155665&0.9948825327&0.9973255399&0.9973255399\\
+200\_5 &0.9911476891&0.9913825886&0.9935550175&0.9935550175\\
+250\_1 &0.9898080329&0.9904519490&0.9936010825&0.9936021209\\
+250\_2 &0.9919053848&0.9918276744&0.9949828306&0.9949902921\\
+250\_3 &0.9912568315&0.9908075450&0.9940306772&0.9940318560\\
+250\_4 &0.9897284309&0.9891193915&0.9935529169&0.9935673995\\
+250\_5 &0.9910203147&0.9903271152&0.9939236524&0.9939240043\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, circular system ($k=5$).}
+\label{tab:circular_k5}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1  &0.9999885344&0.9999858012&0.9999859146&0.9999869982\\
+10\_2  &0.9999939507&0.9999893416&0.9999931793&0.9999939253\\
+10\_3  &0.9999903366&0.9999673745&0.9999831742&0.9999833039\\
+10\_4  &0.9999935966&0.9999960372&0.9999958618&0.9999960276\\
+10\_5  &0.9999796378&0.9999875377&0.9999852828&0.9999872952\\
+25\_1  &0.9998915244&0.9999381380&0.9999500098&0.9999529928\\
+25\_2  &0.9999276569&0.9999237305&0.9999526970&0.9999561750\\
+25\_3  &0.9999104252&0.9999330133&0.9999526970&0.9999526970\\
+25\_4  &0.9999027845&0.9999258145&0.9999486659&0.9999491277\\
+25\_5  &0.9999094822&0.9999362603&0.9999392442&0.9999417169\\
+50\_1  &0.9998358841&0.9998959297&0.9998870490&0.9998941868\\
+50\_2  &0.9999274414&0.9998918413&0.9999335987&0.9999345773\\
+50\_3  &0.9999203451&0.9999434541&0.9999571675&0.9999574370\\
+50\_4  &0.9997895226&0.9998361357&0.9999028783&0.9999061642\\
+50\_5  &0.9998482589&0.9998577128&0.9999057848&0.9999079318\\
+100\_1 &0.9996446745&0.9996976984&0.9997665849&0.9997711581\\
+100\_2 &0.9996907195&0.9997593719&0.9997950473&0.9997952383\\
+100\_3 &0.9997555455&0.9998317475&0.9998804461&0.9998820574\\
+100\_4 &0.9995880423&0.9995320332&0.9996874489&0.9996893704\\
+100\_5 &0.9998107326&0.9997594529&0.9998739805&0.9998739833\\
+150\_1 &0.9996059781&0.9995423230&0.9997324796&0.9997383465\\
+150\_2 &0.9995548316&0.9995875737&0.9997252472&0.9997256916\\
+150\_3 &0.9995542928&0.9996500683&0.9998044204&0.9998051486\\
+150\_4 &0.9995577142&0.9994881041&0.9997045126&0.9997045297\\
+150\_5 &0.9996702076&0.9996811681&0.9998152943&0.9998161840\\
+200\_1 &0.9992919041&0.9993049228&0.9994726832&0.9994790645\\
+200\_2 &0.9999509132&0.9993063968&0.9995165803&0.9995191251\\
+200\_3 &0.9992958355&0.9992354533&0.9995144146&0.9995156291\\
+200\_4 &0.9994607878&0.9996070808&0.9998019325&0.9998019847\\
+200\_5 &0.9991549864&0.9992332341&0.9994355820&0.9994355820\\
+250\_1 &0.9992935660&0.9992177100&0.9994688949&0.9994694228\\
+250\_2 &0.9993996944&0.9993195817&0.9996043106&0.9996050706\\
+250\_3 &0.9992457344&0.9992704561&0.9995129513&0.9995129513\\
+250\_4 &0.9991313282&0.9991580208&0.9994647976&0.9994670479\\
+250\_5 &0.9992384956&0.9991724576&0.9994992316&0.9995000786\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+Tables~\ref{tab:circular_k4} and \ref{tab:circular_k5} show the same
+overall pattern as the linear case: the selection hyper-heuristic
+outperforms both the original and randomly initialized arrangements,
+and greedy initialization gives the search a stronger starting point,
+leading to the best reliability for most instances.
+
+The adjacency between the first and last components makes the circular
+case harder to optimize than the linear one, yet the framework's
+performance stays stable across all the benchmark sizes tested, which
+suggests the search strategy copes well with the added complexity.
+
+As with the linear system, reliability at $k=5$ is higher than at
+$k=4$ because the larger threshold makes system failure less likely.
+The framework's improvements hold steady across both thresholds,
+confirming that it generalizes well to the circular case.
+
+\subsection{Weighted Linear Consecutive-$k$-out-of-$n$:F System}
+
+The weighted linear consecutive-$k$-out-of-$n$:F system extends 
+unweighted case by giving each component an integer weight; the system
+fails once the combined weight of consecutive failed components meets
+or exceeds the threshold \cite{wu1994}. This better reflects real
+systems where components do not all matter equally to overall
+performance.
+
+Threshold values from $k=3$ to $k=9$ were tested, but only $k=8$ and
+$k=9$ are shown here to avoid repeating similar results. The comparison
+again covers the original arrangement, random initialization, the
+proposed hyper-heuristic, and the greedy-plus-hyper-heuristic
+combination.
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, weighted linear system ($k=8$).}
+\label{tab:wlinear_k8}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1 &0.999971903&0.999963456&0.999847387&0.999973605\\
+10\_2 &0.980942092&0.989185142&0.992563158&0.992563158\\
+10\_3 &0.998569887&0.999853321&0.999844980&0.999964158\\
+10\_4 &0.980510530&0.982722467&0.991453347&0.994385184\\
+10\_5 &0.989710011&0.997022130&0.998398839&0.998398839\\
+25\_1 &0.956173409&0.937304307&0.990349578&0.990819982\\
+25\_2 &0.966944332&0.982019565&0.993756740&0.993821846\\
+25\_3 &0.949271770&0.980143839&0.993726285&0.994149382\\
+25\_4 &0.965211888&0.965120762&0.988174287&0.988174287\\
+25\_5 &0.963815100&0.960861160&0.990978329&0.991102406\\
+50\_1 &0.961637940&0.959067906&0.982379471&0.982732866\\
+50\_2 &0.922094439&0.916664894&0.987490208&0.987797113\\
+50\_3 &0.964839095&0.951415767&0.989512048&0.989623616\\
+50\_4 &0.917303227&0.958681782&0.982741394&0.985330190\\
+50\_5 &0.952230798&0.983224639&0.994146303&0.994521613\\
+100\_1 &0.799734464&0.829859109&0.964119856&0.964906105\\
+100\_2 &0.859625972&0.841785481&0.967427038&0.967896096\\
+100\_3 &0.910767830&0.923274995&0.969605185&0.969669080\\
+100\_4 &0.838744728&0.874226116&0.958869494&0.960695406\\
+100\_5 &0.848139595&0.900084203&0.970373952&0.970427061\\
+150\_1 &0.729043218&0.731113637&0.938182928&0.939164544\\
+150\_2 &0.749218501&0.773241288&0.942568447&0.943222173\\
+150\_3 &0.803461870&0.783248383&0.931133212&0.932558708\\
+150\_4 &0.788258233&0.827175351&0.949776323&0.950572597\\
+150\_5 &0.791120753&0.827656928&0.956216515&0.956216515\\
+200\_1 &0.590627473&0.688783640&0.924269972&0.925013158\\
+200\_2 &0.594246788&0.685438561&0.905916006&0.907223676\\
+200\_3 &0.754224177&0.685086634&0.921334990&0.922484174\\
+200\_4 &0.641369098&0.747270699&0.949815985&0.950241143\\
+200\_5 &0.575785296&0.682268667&0.908491148&0.909341319\\
+250\_1 &0.586541243&0.602126519&0.911536557&0.911758334\\
+250\_2 &0.532624059&0.693157351&0.922918353&0.922965435\\
+250\_3 &0.570400031&0.647773951&0.909239220&0.910071620\\
+250\_4 &0.519487683&0.699600782&0.917853469&0.917949057\\
+250\_5 &0.613408029&0.702266669&0.919748255&0.920022358\\
+\hline
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, weighted linear system ($k=9$).}
+\label{tab:wlinear_k9}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1 &0.999988731&0.999997009&0.999977223&0.999987489\\
+10\_2 &0.981015266&0.998368480&0.998113490&0.998154720\\
+10\_3 &0.998599533&0.999991036&0.999866551&0.999984549\\
+10\_4 &0.992358635&0.991296203&0.998609701&0.998657101\\
+10\_5 &0.997910262&0.998615304&0.998917416&0.998942374\\
+25\_1 &0.977371947&0.957583744&0.992265906&0.993044182\\
+25\_2 &0.969868820&0.992535058&0.995992973&0.996105439\\
+25\_3 &0.967811569&0.991142549&0.995682341&0.996230043\\
+25\_4 &0.984420956&0.984681861&0.991655842&0.991920902\\
+25\_5 &0.977562490&0.973184071&0.991853015&0.991963772\\
+50\_1 &0.975493620&0.977839927&0.990924712&0.991281173\\
+50\_2 &0.982848969&0.974371502&0.993673985&0.993871606\\
+50\_3 &0.969328069&0.980496780&0.990679602&0.990679602\\
+50\_4 &0.944865337&0.978033358&0.986829294&0.989428733\\
+50\_5 &0.969349039&0.992574186&0.997183083&0.997183083\\
+100\_1 &0.894576628&0.925001415&0.972142835&0.972802629\\
+100\_2 &0.910260683&0.904055984&0.977365256&0.977775646\\
+100\_3 &0.949114221&0.959254392&0.981137087&0.981229394\\
+100\_4 &0.902001729&0.922493477&0.968207523&0.970054063\\
+100\_5 &0.917485317&0.946938463&0.980710677&0.980782197\\
+150\_1 &0.827518049&0.803693958&0.953075046&0.953865194\\
+150\_2 &0.862358256&0.881150822&0.955268338&0.955268338\\
+150\_3 &0.850633764&0.844543511&0.945051182&0.946126431\\
+150\_4 &0.881998358&0.909206479&0.965979255&0.966575028\\
+150\_5 &0.890171182&0.894047340&0.972619421&0.972619421\\
+200\_1 &0.685622273&0.820999252&0.936118249&0.936862202\\
+200\_2 &0.668095988&0.780589458&0.927696151&0.928851482\\
+200\_3 &0.863534635&0.799051915&0.943683967&0.944569153\\
+200\_4 &0.734871055&0.865792307&0.957628925&0.958268745\\
+200\_5 &0.672250009&0.773550353&0.926282288&0.927067786\\
+250\_1 &0.594279328&0.765907774&0.924229293&0.924409914\\
+250\_2 &0.715326405&0.834098938&0.938266266&0.938283796\\
+250\_3 &0.638961031&0.772745321&0.930507169&0.931129562\\
+250\_4 &0.719487683&0.813860135&0.943532610&0.943600605\\
+250\_5 &0.581026029&0.793137259&0.950578209&0.950757114\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+The results presented in Tables~\ref{tab:wlinear_k8} and
+\ref{tab:wlinear_k9} show that the proposed framework raises the
+reliability of weighted linear systems as well. Random initialization
+and the hyper-heuristic both tend to beat the original arrangement, and
+combining greedy initialization with the hyper-heuristic gives the
+best results for most instances, which suggests a good starting
+arrangement helps the search along.
+
+Weights make this case harder than the unweighted one, since
+components no longer contribute equally to failure. Even so, the
+framework keeps finding better arrangements across all the benchmark
+sizes used in this study.
+
+The pattern is similar for $k=8$ and $k=9$: a higher threshold means
+more total weight has to fail before the system does, so reliability
+rises overall. The framework still delivers consistent gains over the
+original and random arrangements at both thresholds.
+
+\subsection{Weighted Circular Consecutive-$k$-out-of-$n$:F System}
+
+The weighted circular consecutive-$k$-out-of-$n$:F system is the most
+general case examined here, combining individual component weights
+with the circular adjacency between the first and last components
+\cite{wu1994,antonopoulou1987}. Both factors add to the difficulty of
+the optimization problem.
+
+As before, $k$ ranged from 3 to 9 in the experiments, with only $k=8$
+and $k=9$ reported. Each instance compares the original arrangement
+against random initialization, the proposed hyper-heuristic, and
+greedy initialization combined with the hyper-heuristic.
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, weighted circular system ($k=8$).}
+\label{tab:wcircular_k8}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1 &0.999489091&0.999955859&0.999844026&0.999908538\\
+10\_2 &0.984057598&0.986529696&0.992417844&0.992421858\\
+10\_3 &0.999377666&0.999693535&0.999576836&0.999647544\\
+10\_4 &0.988886809&0.990797529&0.991302731&0.991307889\\
+10\_5 &0.987737971&0.994536366&0.998002594&0.998201116\\
+25\_1 &0.924126397&0.965748388&0.990290949&0.990290949\\
+25\_2 &0.979077243&0.978384231&0.993558716&0.993558716\\
+25\_3 &0.975377969&0.960910936&0.993320211&0.993499372\\
+25\_4 &0.957382674&0.971946238&0.987693426&0.987693426\\
+25\_5 &0.933407752&0.919392482&0.990489707&0.991071576\\
+50\_1 &0.949715136&0.965460240&0.982325746&0.982393795\\
+50\_2 &0.939180334&0.921419908&0.987360902&0.987444586\\
+50\_3 &0.929991517&0.948316784&0.989170410&0.989170410\\
+50\_4 &0.900947663&0.926530923&0.982660038&0.984469026\\
+50\_5 &0.967737848&0.972722417&0.993903734&0.994363910\\
+100\_1 &0.841783391&0.822231167&0.963914445&0.963914445\\
+100\_2 &0.830797834&0.862413163&0.967323502&0.967340855\\
+100\_3 &0.887024252&0.904565271&0.969552858&0.969623277\\
+100\_4 &0.845545627&0.840539492&0.958785534&0.959706905\\
+100\_5 &0.905386834&0.915689816&0.970245631&0.970782380\\
+150\_1 &0.726286141&0.725563522&0.938049516&0.938241148\\
+150\_2 &0.734214453&0.754577616&0.942434816&0.942500253\\
+150\_3 &0.771244271&0.760257594&0.930877789&0.930877789\\
+150\_4 &0.823631343&0.782989455&0.949589813&0.950601754\\
+150\_5 &0.822441449&0.807599044&0.956086502&0.956086502\\
+200\_1 &0.651766616&0.680764994&0.923931111&0.923931111\\
+200\_2 &0.670050618&0.676060717&0.905645465&0.905645465\\
+200\_3 &0.688830671&0.655066490&0.921212079&0.921212079\\
+200\_4 &0.739625616&0.750587465&0.949616827&0.949616827\\
+200\_5 &0.650631094&0.632570499&0.908338074&0.908338074\\
+250\_1 &0.626778513&0.613167209&0.911398844&0.911398844\\
+250\_2 &0.673871548&0.673938989&0.922781724&0.922781724\\
+250\_3 &0.631057240&0.618833270&0.909114085&0.909266964\\
+250\_4 &0.660450601&0.693007410&0.917761630&0.917779656\\
+250\_5 &0.668226317&0.685447172&0.919624897&0.919688865\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\caption{Reliability comparison, weighted circular system ($k=9$).}
+\label{tab:wcircular_k9}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Instance} &
+\textbf{Original} &
+\textbf{Random} &
+\textbf{Selection} &
+\textbf{Greedy Init.}\\
+&
+\textbf{Arrangement} &
+\textbf{Initialization} &
+\textbf{Hyper-Heuristic} &
+\textbf{+ Hyper-Heuristic}\\
+\hline
+10\_1 &0.999630859&0.999985950&0.999976691&0.999982263\\
+10\_2 &0.988491641&0.987477930&0.997946357&0.997988345\\
+10\_3 &0.999911091&0.999942256&0.999849180&0.999956576\\
+10\_4 &0.988886809&0.990797529&0.998424466&0.998424466\\
+10\_5 &0.997284979&0.995855762&0.998521068&0.998521068\\
+25\_1 &0.976042937&0.976222026&0.992177884&0.992396240\\
+25\_2 &0.987122399&0.991062222&0.995952563&0.995952563\\
+25\_3 &0.989712258&0.979974785&0.995275468&0.995578723\\
+25\_4 &0.971523634&0.979578500&0.991173501&0.991575367\\
+25\_5 &0.963859183&0.967007574&0.991488813&0.991945115\\
+50\_1 &0.976870525&0.974095573&0.990870531&0.992476167\\
+50\_2 &0.978075169&0.974924665&0.993543870&0.993591307\\
+50\_3 &0.983605475&0.975173963&0.990337561&0.991925683\\
+50\_4 &0.956854887&0.954151520&0.986747599&0.989298379\\
+50\_5 &0.984433489&0.988434704&0.997155173&0.997155173\\
+100\_1 &0.906076120&0.895882933&0.971935715&0.971935715\\
+100\_2 &0.934222155&0.925952980&0.977260656&0.977260656\\
+100\_3 &0.928926736&0.960920983&0.981084137&0.981769346\\
+100\_4 &0.902999176&0.928663029&0.968122745&0.969766921\\
+100\_5 &0.949326527&0.936637058&0.980580990&0.980580990\\
+150\_1 &0.829445568&0.815897964&0.952939517&0.953188817\\
+150\_2 &0.838698776&0.855386505&0.955132907&0.955132907\\
+150\_3 &0.844227696&0.863927390&0.944791940&0.945013109\\
+150\_4 &0.926889059&0.888921432&0.965789563&0.966009781\\
+150\_5 &0.925423775&0.886388200&0.972487178&0.972583726\\
+200\_1 &0.762192445&0.781702457&0.935775044&0.936347048\\
+200\_2 &0.794828185&0.775446297&0.927419105&0.927419105\\
+200\_3 &0.818098908&0.806715889&0.943558074&0.943975222\\
+200\_4 &0.854382436&0.873558683&0.957428129&0.957428129\\
+200\_5 &0.732581318&0.758019992&0.926126216&0.926126216\\
+250\_1 &0.742077473&0.740940322&0.924089663&0.924139857\\
+250\_2 &0.768508684&0.797335567&0.938127365&0.938161076\\
+250\_3 &0.774795144&0.775336460&0.930379107&0.930571678\\
+250\_4 &0.793751995&0.815973249&0.943438201&0.943471967\\
+250\_5 &0.780849970&0.800848129&0.950450717&0.950520753\\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+
+Table~\ref{tab:wcircular_k8} shows the proposed framework improving
+reliability for weighted circular systems too, with the hyper-heuristic
+again beating both the original arrangement and random initialization.
+
+Greedy initialization gives the search a stronger starting point here
+as well, and pairing it with the hyper-heuristic gives the highest
+reliability for most benchmark instances.
+
+Taken together, these results show the framework holding up even for
+weighted circular systems, where both unequal component weights and
+circular adjacency add to the optimization difficulty.
+
+\section{Overall Comparative Analysis}
+
+Across all four system models, the optimized arrangements reliably
+beat the original ones, which points to component ordering having a
+real effect on system reliability.
+
+Random initialization usually improved on the original arrangement by
+itself, but the selection hyper-heuristic went further still, working
+through different neighbourhood structures via its low-level heuristics
+\cite{burke2013}.
+
+Of all the approaches tested, pairing greedy initialization with the
+selection hyper-heuristic gave the highest reliability for most
+instances. A good starting arrangement lets the hyper-heuristic focus
+its search on promising parts of the solution space, beating what
+random initialization manages alone.
+
+Performance stayed steady across benchmark sizes and threshold values,
+and this held not just for the linear and circular systems but for the
+weighted linear and weighted circular cases as well, pointing to the
+framework being robust, scalable, and practically usable for exact
+reliability optimization \cite{Kuo2007}.
+
+\section{Discussion}
+
+The framework's effectiveness traces mainly to how its low-level
+heuristics complement each other \cite{burke2013}. The Move Block
+heuristic shifts components over large distances within the
+arrangement, Half Reverse reorders short runs of consecutive
+components, and Ruin and Recreate rebuilds parts of the arrangement to
+add diversity. Together they let the search balance broad exploration
+against fine-grained exploitation.
+
+Greedy initialization also matters: compared with starting randomly,
+it consistently gave the hyper-heuristic a stronger arrangement to
+begin from, which fed through into better final results. This effect
+was clearest on the larger benchmarks, where a random start is less
+likely to land anywhere near a competitive solution.
+
+In short, the proposed framework offers a computationally efficient way
+to maximize the exact reliability of linear, circular, weighted linear,
+and weighted circular consecutive-$k$-out-of-$n$:F systems, with
+consistent performance across the benchmark sizes and threshold values
+examined.

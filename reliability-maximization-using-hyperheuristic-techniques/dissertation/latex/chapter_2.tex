@@ -1,0 +1,71 @@
+\chapter{Literature Review}
+
+\section{Overview}
+
+Consecutive-k-out-of-n:F systems have been studied in the reliability engineering literature since their introduction, because of their ability to model realistic failure modes in complex systems. In such systems, unlike the conventional reliability systems, the entire system fails when the consecutive components fail. To address this, the researchers have developed a number of analytical techniques to improve the efficiency and accuracy of reliability calculations for different system configurations. These include recursive methods for linear and circular configura tions and generalizations that incorporate component weighting.
+
+although substantial progress has been made in reliability evaluation methodology, little emphasis has been put on component arrangement optimization for maximizing system reliability. As the system size increases, the combinatorial explosion of possible arrangements makes the exhaustive enumeration computationally prohibitive. This gap has created interest in heuristic and hyper heuristic strategies that allow efficient exploration of large solution spaces and are able to identify high quality configurations without exploring all options.
+
+This chapter brings together the relevant literature around this research endeavor. The paper starts with the history of consecutive-$k$-out-of-$n:\text{F}$ models and the related analytical methods for the calculation of reliability for the linear, circular and weighted versions. Then, the heuristic and hyper-heuristic optimization techniques behind the proposed framework are discussed. The chapter concludes with a discussion of the limitations of existing approaches and the research opportunity that motivates this work.
+
+\section{Development of Consecutive-$k$-out-of-$n$:F Systems}
+
+\subsection{Initial Development}
+
+Standard reliability models did not adequately describe systems where the physical arrangement of component failures has a critical effect on system behavior.Traditional frameworks fail to capture this distinction where isolated failures do not significantly impact operation but consecutive failures lead to catastrophic outcomes.The classical series, parallel and k-out-of-n arrangements do not cover positional effects.
+
+Recognition of this shortcoming led Chiang and Niu in 1981 to formulate the consecutive-$k$-out-of-$n$:F model \cite{chiang1981}.In their formulation, a failure is defined as the event that k or more components arranged in a sequence become inoperative. This approach explicitly incorporated positional information into the reliability model, offering a more practical framework for a wide range of practical scenarios than conventional approaches.
+
+To demonstrate applicability, Chiang and Niu explored communication relay configurations and petroleum transportation pipelines \cite{chiang1981}. In relay networks, the signals are transmitted through successive links by the neighboring relay stations, and when two neighboring stations fail, the transmission path is completely broken, but scattered failures may not.We see similar effects in pipeline systems . Pump stations keep pressure up throughout the system . If two stations in a row go down , flow will stop . If the failures are spread out , the neighboring stations can make up for the failure . Such examples pointed to the need to consider failure patterns in reliability analysis.
+
+Beyond introducing the model itself, Chiang and Niu established exact computational formulations and derived reliability bounds for linear consecutive arrangements \cite{chiang1981}. Their approach demonstrated that successive failure patterns could be analyzed through recursive relationships, thereby providing a mathematical foundation for subsequent research into consecutive reliability.
+
+Though Chiang and Niu's framework proved foundational, computational demands grew substantially with increasing system size, motivating development of more efficient recursive techniques while preserving analytical rigor.
+
+\subsection{Efficient Reliability Evaluation}
+
+After the consecutive-$k$-out-of-$n$:F model was established, research attention shifted toward reducing computational expense in exact reliability calculations. Despite Chiang and Niu's recursive formulation offering a systematic approach, larger systems necessitated more efficient methods.
+
+Hwang made a significant contribution by developing a recursive approach specifically designed for evaluating consecutive-$k$-out-of-$n$:F systems where component reliabilities differ \cite{hwang1982}. This method substantially diminished computational burden relative to earlier techniques, while maintaining exactness. Owing to its computational efficiency and practical simplicity, Hwang's formulation became widely adopted for consecutive system analysis and remains fundamental to current reliability research.
+
+Concurrently, Shanthikumar presented an alternative recursive methodology for computing reliability in consecutive-$k$-out-of-$n$:F configurations \cite{shanthikumar1982}. The approach demonstrated that exact results could emerge from recursive computation without exhaustive enumeration of failure combinations, reinforcing the value of recursive analytical methods and providing complementary perspectives.
+
+Additional theoretical contributions emerged through investigations by Derman, Lieberman, and Ross into probabilistic aspects of consecutive-$k$-out-of-$n$:F systems \cite{derman1982}. Their work advanced mathematical foundations and facilitated subsequent algorithmic developments in recursive reliability evaluation.
+
+These investigations substantially refined analytical approaches for linear consecutive-$k$-out-of-$n$:F systems and established efficient recursive computation techniques. However, prior work primarily focused on linear arrangements. Practical engineering often involves cyclic topologies where initial and final components neighbor each other.
+
+\subsection{Circular Consecutive-$k$-out-of-$n$:F Systems}
+
+The linear model assumes first and last components remain independent. Many practical systems instead exhibit circular structure where these components are adjacent, permitting failures to propagate across this boundary. Addressing this distinction requires adjusted analytical approaches.
+
+Antonopoulou and Papastavridis developed an efficient recursive procedure for reliability assessment in circular consecutive-$k$-out-of-$n$:F configurations \cite{antonopoulou1987}. Their method computes exact reliability values while accommodating cyclic dependencies among components. Incorporating boundary-related failure combinations enabled precise reliability analysis for looped systems without comprehensive enumeration.
+
+Their recursive algorithm extended exact reliability evaluation applicability from linear to circular topologies, permitting efficient analysis of systems with cyclic arrangements while preserving computational accuracy.
+
+An implicit limitation in both linear and circular models remained: all components were treated as equally significant. In practice, engineering systems frequently display components with varying importance levels. This motivated investigation into generalized models incorporating component differentiation.
+
+\subsection{Weighted Consecutive-$k$-out-of-$n$:F Systems}
+
+Standard consecutive-$k$-out-of-$n$:F models presume uniform component contribution to system failure. This assumption diverges from practical systems where components carry differing importance or capacity ratings. Wu and Chen introduced the consecutive-weighted-$k$-out-of-$n$:F framework to address this limitation \cite{wu1994}. Within this formulation, each component receives an assigned weight; system failure depends on cumulative weight of successive failed components rather than failure count alone \cite{wu1994}.
+
+Wu and Chen simultaneously proposed efficient exact evaluation algorithms, extending consecutive reliability analysis to heterogeneous systems. This generalized approach enabled more accurate representation of systems with non-uniform component characteristics, yielding improved reliability modeling for engineering applications where components contribute unequally to overall system performance.
+
+Weighted consecutive systems completed the evolution of primary reliability models addressed in this thesis—linear, circular, weighted linear, and weighted circular variants. Though exact evaluation techniques became available for all, optimization of heterogeneous component arrangements remained largely unexplored. This observation motivated optimization technique investigation.
+
+\section{Heuristic Optimization Techniques}
+
+Exact analytical approaches furnish precise evaluation of consecutive-$k$-out-of-$n$:F system reliability, yet they establish only what reliability emerges from a given arrangement. For heterogeneous component sets, different orderings yield different reliabilities; identifying arrangements maximizing reliability becomes a distinct challenge. With $n$ components, factorial growth in possible arrangements renders exhaustive enumeration impractical for large systems.
+
+Search-based optimization has proven effective for addressing difficult combinatorial problems. Rather than evaluating all candidates, heuristic methods navigate solution space intelligently, seeking high-quality arrangements within acceptable computational time. While guarantees of global optimality are absent, heuristic approaches frequently deliver nearoptimal results at manageable computational cost, positioning them appropriately for large-scale problems.
+
+A heuristic algorithm's success depends critically on balancing exploration of diverse solution regions with exploitation of promising directions. Consequently, different heuristic variants perform differently on identical problems—a phenomenon motivating investigation into higher-level strategies that select among and coordinate multiple heuristics during optimization, yielding hyper-heuristic frameworks.
+
+\section{Research Gap}
+
+Progress demonstrated in this chapter shows consecutive-$k$-out-of-$n$:F system theory has substantially matured. Linear, circular, and weighted variants now possess efficient recursive formulations, enabling accurate and efficient reliability calculations \cite{chiang1981, hwang1982, antonopoulou1987, wu1994}.
+
+Despite these achievements,existing scholarship has concentrated predominantly on reliability evaluation rather than reliability optimization through arrangement adjustment. Available analytical techniques precisely quantify reliability for specific configurations but lack mechanisms for identifying optimal orderings that maximize overall system reliability. As possible arrangements grow explosively with system size, exhaustive exploration becomes infeasible for practical problems.
+
+Complex combinatorial optimization benefited substantially from heuristic and hyper-heuristic approaches, which efficiently navigate expansive search spaces \cite{burke2013}. Their application to consecutive-$k$-out-of-$n$:F component arrangement problems has attracted limited scholarly attention.
+
+Recognition of these gaps establishes the foundation for the present effort: developing an optimization framework merging exact reliability evaluation with heuristic and hyper-heuristic search to identify superior component arrangements across linear, circular, weighted linear, and weighted circular consecutive-$k$-out-of-$n$:F systems using exact reliability formulations for solution assessment.

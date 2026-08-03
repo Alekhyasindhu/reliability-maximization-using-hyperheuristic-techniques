@@ -1,0 +1,156 @@
+\chapter{Conclusion and future work}
+\section{Overview}
+
+This concluding chapter draws together the work carried out in the
+dissertation. It restates the principal contributions, reflects on the
+limitations of the present study, and points to directions in which the
+research on reliability optimization of consecutive-$k$-out-of-$n$:F
+systems~\cite{chiang1981} could be extended.
+
+\section{Conclusions}
+
+This dissertation set out to maximize exact reliability of four
+consecutive-$k$-out-of-$n$:F system variants -- linear, circular,
+weighted linear, and weighted circular -- by means of a selection
+hyper-heuristic~\cite{burke2013,drake2017}. Because the reliability of
+such systems is governed jointly by component quality and by component
+placement~\cite{Kuo2007}, finding a favourable ordering of components is
+itself a non-trivial optimization task, and it is this task that the
+dissertation has addressed.
+
+The first step was to assemble, from the literature, exact recursive
+reliability evaluators for each of the four models considered. Linear
+systems were evaluated with Hwang's recursion~\cite{hwang1982}; circular
+systems used the algorithm of Antonopoulou and
+Papastavridis~\cite{antonopoulou1987}; and the weighted linear and
+weighted circular variants relied on the recursive procedures introduced
+by Wu and Chen~\cite{wu1994}. Relative to brute-force enumeration, each
+of these recursions computes the exact system reliability at a fraction
+of the computational cost, which is precisely why they were chosen as
+the fitness evaluators driving the search.
+
+Around these evaluators, a selection hyper-heuristic was built from
+three low-level heuristics -- Move Block, Half Reverse, and Ruin and
+Recreate -- following the general hyper-heuristic
+paradigm~\cite{burke2010,dokeroglu2019}. At each iteration the framework
+chooses one of these operators, perturbs the current arrangement, and
+re-evaluates its exact reliability through the appropriate recursion,
+keeping the arrangement only if it improves on the incumbent. A greedy
+construction procedure was also introduced to seed the search with a
+stronger starting arrangement than a purely random one would provide.
+
+The framework was tested on heterogeneous benchmark instances spanning
+system sizes from 10 up to 250 components, covering all four system
+types. Across this range, the optimized arrangements were consistently
+more reliable than both the as-given (original) ordering and the
+arrangements produced by random-start optimization. The best results
+overall were obtained when greedy construction was paired with the
+hyper-heuristic search, which outperformed the other configurations on
+most benchmark cases.
+
+Taken together, these findings support the conclusion that the proposed
+framework is an effective, computationally inexpensive, and dependable
+tool for exact reliability optimization of consecutive-$k$-out-of-$n$:F
+systems, with performance that holds up consistently as system size and
+configuration change.
+
+\vspace{0.3cm}
+
+The major contributions of this dissertation are summarized below:
+
+\begin{itemize}
+
+\item Exact recursive reliability evaluators were implemented for the
+linear, circular, weighted linear, and weighted circular
+consecutive-$k$-out-of-$n$:F models~\cite{hwang1982,antonopoulou1987,wu1994}.
+
+\item A selection hyper-heuristic was designed for reliability
+maximization through component reordering.
+
+\item Three complementary low-level operators -- Move Block, Half
+Reverse, and Ruin and Recreate -- were combined to give the search a
+mix of small, structural, and disruptive moves.
+
+\item A greedy construction heuristic was introduced to produce
+higher-quality starting arrangements ahead of the hyper-heuristic
+search.
+
+\item The framework was benchmarked across multiple system sizes,
+showing repeatable gains in reliability.
+
+\item The same framework was shown to carry over cleanly from
+unweighted to weighted system models, indicating that the approach
+generalizes beyond a single problem variant.
+
+\end{itemize}
+
+
+
+\section{Limitations of the Present Work}
+
+A few constraints of the present study are worth acknowledging.
+
+First, the framework assumes a static system: component reliabilities
+and weights are fixed inputs, and no provision is made for repair,
+ageing, or other time-varying behaviour.
+
+Second, the hyper-heuristic relies on a fixed pool of three low-level
+heuristics chosen ahead of time, applied through a deterministic
+selection rule. An adaptive or learning-driven selection mechanism might
+extract more performance from larger or more intricate instances.
+
+Third, although the benchmark instances used here were deliberately
+heterogeneous in their reliability and weight values, they remain
+synthetic. Testing against data drawn from operating engineering systems
+would offer a more direct validation of the framework's practical value.
+
+\section{Future Work}
+
+Building on the above, several extensions seem worth pursuing:
+
+\begin{itemize}
+
+\item Replacing the fixed selection rule with an adaptive or
+learning-based mechanism that picks the low-level heuristic most likely
+to help at each stage of the search.
+
+\item Hybridizing the framework with population-based or trajectory
+metaheuristics -- Genetic Algorithms, Particle Swarm Optimization, Ant
+Colony Optimization,-- to see whether a combined
+approach surpasses either method alone~\cite{dokeroglu2019}.
+
+\item Generalizing the reliability models to multi-state, repairable, or
+otherwise dynamic consecutive-$k$-out-of-$n$:F systems in which
+component reliabilities evolve over time.
+
+\item Casting the problem as multi-objective, so that cost, weight, and
+maintenance burden are optimized alongside reliability rather than
+fixed in advance.
+
+\item Parallelizing the recursive evaluators to cut down the per-iteration
+cost for very large benchmark instances.
+
+\item Exploring machine learning or reinforcement learning as a basis
+for heuristic selection and parameter control within the hyper-heuristic
+loop~\cite{Sahoo2023}.
+
+\end{itemize}
+
+\section{Final Remarks}
+
+Reliability optimization plays an important role in improving the
+performance and dependability of engineering systems without modifying
+the individual components themselves. This dissertation demonstrated
+that integrating exact recursive reliability formulations with a
+selection hyper-heuristic provides an effective framework for optimizing
+component arrangements in linear, circular, weighted linear, and
+weighted circular consecutive-$k$-out-of-$n$:F systems.
+
+The proposed framework consistently achieved improved reliability across
+all benchmark instances while remaining computationally efficient.
+Furthermore, the study establishes a common optimization framework that
+can be extended to different variants of consecutive-$k$-out-of-$n$:F
+systems. The limitations identified in this work and the future research
+directions presented in this chapter provide a foundation for further
+advancements in reliability optimization using adaptive, hybrid, and
+learning-based optimization techniques.

@@ -1,0 +1,76 @@
+\chapter{Experimental setup}
+
+\section{Overview}
+
+This chapter turns to the practical question left open by Chapter~3: does the proposed selection hyper-heuristic actually improve reliability when run on real benchmark data, across all four system variants — linear, circular, weighted linear, and weighted circular consecutive-$k$-out-of-$n$:F systems~\cite{chiang1981}? Put simply, the experiments here are designed to find out whether the search consistently beats the reliability of the arrangement it started from, rather than just matching it or occasionally doing worse.
+
+Every benchmark instance used has heterogeneous component reliabilities, meaning no two components are assumed to behave alike. For each one, the procedure is the same: begin from an initial arrangement, let the low-level heuristics repeatedly generate and test new candidates, and score every candidate with the exact recursive formulas developed in Chapter~3~\cite{hwang1982,antonopoulou1987,wu1994}. Whichever arrangement ends up with the highest reliability across the whole run is what gets recorded as that instance's result.
+
+The chapter proceeds in three stages. First comes the experimental setup — how the code was built, what benchmark data were used, and what parameter choices were made. Second, the reliability results themselves are presented for each of the four system models. Third, the chapter closes with a broader look at what these results say about the framework as a whole.
+
+\section{Experimental Environment}
+
+The hyper-heuristic itself was implemented in C and compiled with GCC~\cite{burke2013}. Every run reported in this chapter was executed on the same desktop machine — a Dell Pro Tower QCT1250 running Ubuntu 24.04.4 LTS, equipped with an Intel Core Ultra 5 235 processor (14 cores), 16.0~GiB of RAM, and a 1.0~TB disk — so that timing and behaviour stay comparable across experiments. The processor's clock frequency was configured with a minimum of 500~MHz and a maximum of 5000~MHz, with CPU scaling governor utilization observed at 32\% during execution.
+
+Rather than treating reliability evaluation as a separate post-processing step, the implementation wires the four exact recursive formulas directly into the search loop~\cite{Kuo2007}: whenever a low-level heuristic hands back a new arrangement, that arrangement is immediately scored using whichever formula matches its system type. The consequence is that every reliability figure appearing later in this chapter is an exact value computed directly from the recursion — nothing here is estimated, sampled, or approximated.
+
+\section{Benchmark Instances}
+
+Two families of benchmark data were prepared — one for the unweighted systems and one for the weighted systems — so that both configurations of the framework could be exercised properly. In both families, component reliabilities are heterogeneous throughout.
+
+An unweighted instance file is simple: it opens with the component count, followed by that many reliability values. A weighted instance file carries one extra piece of information per component — an integer weight between $1$ and $5$ — which the weighted recursive formulas from Chapter~3 need in order to compute reliability.
+
+Rather than testing on a single instance per system size, several independent instances were generated at each size. This matters because a single instance could happen to be unusually easy or unusually hard for the search, and testing on several removes that risk, giving a more trustworthy picture of how the framework behaves in general.
+
+\section{System Configuration}
+
+Seven system sizes were tested,
+\[
+n \in \{10,\;25,\;50,\;100,\;150,\;200,\;250\},
+\]
+with five independently generated instances at each size.
+
+For the weighted linear and weighted circular models, every component additionally carries an integer weight
+\[
+1 \leq w_i \leq 5,
+\]
+on top of the same heterogeneous reliabilities used in the unweighted case. To keep the comparison between optimisation methods fair, the exact same set of benchmark instances was reused across every method tested — nobody's results benefit from an easier dataset.
+
+\section{Parameter Settings}
+
+The threshold $k$ was varied differently depending on which system model was under test. The linear and circular models were run with
+\[
+k=3,4,5,6,\text{ and }7,
+\]
+while the weighted linear and weighted circular models — since weight thresholds tend to need a slightly wider range to show interesting behaviour — were run with
+\[
+k=3,4,5,6,7,8,\text{ and }9.
+\]
+
+All of these $k$ values were actually executed; not every result is reproduced here, though, since doing so would mean repeating largely the same trends over and over. Instead, the chapter reports $k=4$ and $k=5$ for the linear and circular systems, and $k=8$ and $k=9$ for the two weighted systems. These particular values were selected because they are representative — the behaviour seen at other $k$ values within each tested range does not differ from them in any way worth separate discussion.
+
+\begin{table}[H]
+\centering
+\caption{Parameter settings.}
+\label{tab:params}
+\begin{tabular}{ll}
+\hline
+Parameter & Value \\
+\hline
+Programming Language & C \\
+Compiler & GCC \\
+Operating System & Ubuntu 24.04.4 LTS \\
+Machine & Dell Pro Tower QCT1250 \\
+Processor & Intel Core Ultra 5 235 (14 cores) \\
+Memory & 16.0 GiB RAM \\
+Disk Capacity & 1.0 TB \\
+CPU Clock (Min / Max) & 500 MHz / 5000 MHz \\
+CPU Scaling Utilization & 32\% \\
+Linear/Circular $k$ values & $3$--$7$ \\
+Weighted $k$ values & $3$--$9$ \\
+Reported Linear/Circular Results & $k=4,\;5$ \\
+Reported Weighted Results & $k=8,\;9$ \\
+Benchmark Sizes & $10,25,50,100,150,200,250$ \\
+\hline
+\end{tabular}
+\end{table}

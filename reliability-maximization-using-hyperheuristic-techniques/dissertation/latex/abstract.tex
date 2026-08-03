@@ -1,0 +1,53 @@
+\newpage
+\thispagestyle{empty}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\chapter*{\centering ABSTRACT}
+
+\noindent
+Reliability is an important performance measure for engineering systems
+whose successful operation depends on the functioning of multiple
+interconnected components. Among the various reliability models,
+consecutive-$k$-out-of-$n$:F systems have received considerable
+attention because they accurately represent systems that fail when $k$
+consecutive components fail. Such models are widely applicable in
+communication networks, manufacturing systems, transportation systems,
+power distribution networks, and other safety-critical applications.
+While several exact analytical formulations have been developed to
+evaluate the reliability of these systems, determining an arrangement of
+components that maximizes reliability remains a challenging
+combinatorial optimization problem, particularly for systems with
+heterogeneous component reliabilities and weighted components.
+
+This thesis presents a unified optimization framework for reliability
+maximization of linear, circular, weighted linear, and weighted circular
+consecutive-$k$-out-of-$n$:F systems. Exact recursive reliability
+formulations available in the literature are employed to evaluate
+candidate solutions, while heuristic search techniques are used to
+improve component arrangements. Four approaches are implemented for each
+system model: direct reliability evaluation based on the analytical
+formulation, a hyper-heuristic optimization approach, a greedy
+construction strategy, and a greedy-initialized hyper-heuristic
+approach. The optimization framework remains common across all system
+models, with only the underlying reliability evaluation procedure
+varying according to the system type.
+
+All algorithms were implemented in the C programming language and
+evaluated on 35 benchmark instances representing different system sizes
+and values of $k$. The experimental study compares the effectiveness of
+the proposed approaches in terms of the reliability achieved by the
+optimized component arrangements. The results demonstrate that
+optimization-based methods consistently produce higher system
+reliability than the baseline arrangements obtained from direct
+analytical evaluation. Among the investigated approaches, the
+greedy-initialized hyper-heuristic generally achieves the best overall
+performance by combining the advantages of a high-quality initial
+solution with iterative heuristic improvement. The proposed framework
+provides an efficient and adaptable methodology for reliability
+optimization across multiple variants of
+consecutive-$k$-out-of-$n$:F systems and offers a practical foundation
+for future research on advanced optimization techniques for complex
+reliability engineering problems.
+
+\vspace{12pt}
+
